@@ -19,6 +19,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Place gradle-wrapper.jar in wrapper path
+        run: |
+          mkdir -p gradle/wrapper
+          if [ -f gradle-wrapper.jar ]; then
+            cp gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
+          fi
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -30,3 +37,4 @@ jobs:
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+          
