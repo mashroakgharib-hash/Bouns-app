@@ -2,7 +2,7 @@
 <style>
 :root{--bg:#eef2f1;--card:#fff;--fg:#16231f;--mute:#5d6e68;--line:#c9d6d2;--acc:#0d6b57;--bad:#a8321f;--warn:#fff1c7}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,Tahoma,sans-serif;padding-bottom:170px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,Tahoma,sans-serif;padding-bottom:210px}
 header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:8px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 header div{min-width:0}header small{display:block;color:#cfe9e1;font-size:.75rem}
 header b,header input{font:inherit;font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums}
@@ -24,20 +24,23 @@ td button{padding:0 6px;color:var(--bad);border:0;background:none;display:block;
 .empty{padding:16px;text-align:center;color:var(--mute)}
 footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
 .bar{display:flex;gap:6px}.bar>*{flex:1}.bar input{flex:3}
-#msg{min-height:1.4em;font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
-</style></head><body>
-<header><div><small>الإجمالي</small><input id="total" inputmode="numeric" aria-label="الإجمالي" placeholder="0"></div><div><small>المصروف</small><b id="spent">0</b></div><div><small>الفاضل</small><b id="rem">—</b></div></header>
+#msg{min-height:1.4em;font-size:.9rem}.draft{display:flex;gap:6px}.draft input{min-width:0}#dName{flex:3}#dAmt{flex:1.2;text-align:center}#dInfo{font-size:.8rem;color:var(--mute);min-height:1.3em;overflow-wrap:anywhere}#msg{font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
+#cmd{width:100%;font-size:1.1rem;padding:12px}.erow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.erow input{width:100%}.erow button{color:var(--bad);align-self:flex-start}</style></head><body>
+<header><div><small>الإجمالي</small><input id="total" inputmode="numeric" aria-label="الإجمالي" placeholder="٠"></div><div><small>المصروف</small><b id="spent">٠</b></div><div><small>الفاضل</small><b id="rem">—</b></div></header>
 <div class="wrap">
-<details id="setup" open><summary id="sumEmp">شيت الموظفين</summary><div class="form">
-<small>ملف Excel فيه أعمدة: الاسم، الإدارة، الرقم القومي. أو الزق الأعمدة التلاتة هنا.</small>
-<input type="file" id="file" aria-label="شيت الموظفين"><textarea id="paste" rows="3" aria-label="لزق الأسماء" placeholder="الاسم ‹Tab› الإدارة ‹Tab› الرقم القومي"></textarea>
-<button id="load">حمّل الأسماء الملزوقة</button><div id="fileMsg" role="status"></div>
-<button id="new">ابدأ كشف جديد</button><button id="wipe">امسح كل البيانات من التليفون</button></div></details>
-<div class="box"><table><thead><tr><th>م</th><th>الاسم</th><th>الإدارة</th><th>المبلغ</th><th>الرقم القومي</th></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty">الكشف فاضي. دوس اتكلم وقول: أحمد حسن 1000</div></div>
+
+<details id="setup" open><summary id="sumEmp">فتح ملف</summary><div class="form">
+<small>اختار أي ملف Excel: شيت الموظفين (الاسم، الإدارة، الرقم القومي)، أو كشف نزّلته من البرنامج قبل كده (فيه المبلغ). البرنامج بيعرف نوعه لوحده.</small>
+<input type="file" id="file" aria-label="شيت الموظفين"><div id="fileMsg" role="status"></div>
+<button id="wipe">امسح كل حاجة وابدأ من الأول</button></div></details>
+<details id="empsBox"><summary id="sumEmps">الموظفين</summary><div class="form"><input id="esearch" aria-label="بحث" placeholder="ابحث بالاسم أو الإدارة أو الرقم"><small id="ecount"></small><div id="elist"></div>
+<small>إضافة موظف جديد:</small><input id="en" aria-label="الاسم" placeholder="الاسم"><input id="ed" aria-label="الإدارة" placeholder="الإدارة"><input id="ei" aria-label="الرقم القومي" inputmode="numeric" placeholder="الرقم القومي"><button id="eadd">أضف الموظف</button>
+<button id="exEmps" class="pri">نزّل شيت الموظفين Excel</button></div></details>
+<div class="box"><table><thead><tr><th>م</th><th>الاسم</th><th>الإدارة</th><th>المبلغ</th><th>الرقم القومي</th></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty">الكشف فاضي. دوس اتكلم وقول: أحمد حسن ١٠٠٠</div></div>
 </div>
-<footer><div id="msg" role="status"></div>
-<div class="bar"><button id="mic" class="pri">🎤 اتكلم</button><button id="xl" class="pri">نزّل Excel</button></div>
-<div class="bar"><input id="cmd" aria-label="اكتب" placeholder="أو اكتب: أحمد حسن 1000"><button id="go">أضف</button></div></footer>
+<footer><div id="msg" role="status">دوس 🎤 اتكلم (أو مايك الكيبورد) وقول: أحمد محمد حسن ١٠٠٠</div><div id="dInfo"></div>
+<input id="cmd" aria-label="الاسم والمبلغ" placeholder="قول: أحمد محمد حسن ١٠٠٠" autocomplete="off" enterkeyhint="done">
+<div class="bar"><button id="mic" class="pri">🎤 اتكلم</button><button id="undo">تراجع</button><button id="xl" class="pri">Excel</button></div></footer>
 <script>
 // ملف xlsx مبسط: ملفات XML جوه zip من غير ضغط
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
@@ -49,15 +52,15 @@ function zip(files){const enc=new TextEncoder(),out=[],dir=[];let off=0;
  const size=dir.reduce((a,x)=>a+x.length,0);
  return new Blob([...out,...dir,bytes([[0x06054b50,4],[0,4],[files.length,2],[files.length,2],[size,4],[off,4],[0,2]])])}
 const esc=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function buildXlsx(list){
+function buildXlsx(list,custom){
  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',M=NS+'spreadsheetml/2006/main',R=NS+'officeDocument/2006/relationships',T='application/vnd.openxmlformats-officedocument.spreadsheetml.';
- const sum=list.reduce((a,x)=>a+x.amt,0),sheets=[{name:'كشف المكافآت',heads:['م','الاسم','الإدارة','المبلغ','الرقم القومي'],w:[6,32,20,14,22],money:3,rows:list.map((x,i)=>[i+1,x.e.n,x.e.d,x.amt,x.e.id])}];
+ const sum=list.reduce((a,x)=>a+x.amt,0),sheets=[custom||{name:'كشف المكافآت',heads:['م','الاسم','الإدارة','المبلغ','الرقم القومي'],w:[6,32,20,14,22],money:3,rows:list.map((x,i)=>[ar(i+1),x.e.n,x.e.d,x.amt,ar(x.e.id)])}];
  const col=i=>String.fromCharCode(65+i);
  const cell=(v,ref,st)=>typeof v==='number'?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
  const xml=sh=>{const last=sh.rows.length+1,all=[sh.heads,...sh.rows];
   let body=all.map((row,y)=>`<row r="${y+1}" ht="26" customHeight="1">`+row.map((v,x)=>cell(v,col(x)+(y+1),y===0?2:x===sh.money?3:1)).join('')+'</row>').join('');
-  const t=last+1,c=col(sh.money);
-  body+=`<row r="${t}" ht="26" customHeight="1">`+sh.heads.map((h,x)=>x===sh.money?`<c r="${c}${t}" s="4"><f>SUM(${c}2:${c}${last})</f><v>${sum}</v></c>`:cell(x===1?'الإجمالي':'',col(x)+t,2)).join('')+'</row>';
+  const t=last+1,c=col(Math.max(0,sh.money));
+  if(sh.money>=0)body+=`<row r="${t}" ht="26" customHeight="1">`+sh.heads.map((h,x)=>x===sh.money?`<c r="${c}${t}" s="4"><f>SUM(${c}2:${c}${last})</f><v>${sum}</v></c>`:cell(x===1?'الإجمالي':'',col(x)+t,2)).join('')+'</row>';
   return `${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${sh.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.7" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/><headerFooter><oddHeader>&amp;C${sh.name}</oddHeader><oddFooter>&amp;C&amp;P / &amp;N</oddFooter></headerFooter></worksheet>`};
  const xf=(num,font,fill)=>`<xf numFmtId="${num}" fontId="${font}" fillId="${fill}" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`;
  const styles=`${H}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBE6"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/>${xf(0,0,0)}${xf(0,1,2)}${xf(3,0,0)}${xf(3,1,2)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
@@ -71,113 +74,276 @@ function buildXlsx(list){
 const $=id=>document.getElementById(id);
 const latin=s=>String(s).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);
 const norm=s=>String(s).replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/عبد /g,'عبد').replace(/\s+/g,' ').trim();
-const fmt=n=>n.toLocaleString('en-US');
+const AR='٠١٢٣٤٥٦٧٨٩',ar=x=>String(x).replace(/\d/g,d=>AR[d]);
+const fmt=n=>ar(Math.round(n).toLocaleString('en-US')).replace(/,/g,'٬');
 let S={emps:[],rows:[],total:0};
 try{const s=JSON.parse(localStorage.getItem('bonusApp2'));if(s&&s.emps)S=s}catch(e){}
 const save=()=>{try{localStorage.setItem('bonusApp2',JSON.stringify(S))}catch(e){}};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
-// قراءة xlsx على الجهاز نفسه
+// قراءة ملفات الجداول على الجهاز نفسه: xlsx و xls و html و csv
 async function unzip(buf){const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder(),out={};let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
  let p=v.getUint32(e+16,true);for(let n=v.getUint16(e+10,true);n>0;n--){const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),lo=v.getUint32(p+42,true),name=dec.decode(u.slice(p+46,p+46+nl));
   const start=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u.slice(start,start+size);
   if(/\.(xml|rels)$/.test(name))out[name]=method===0?dec.decode(raw):await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
   p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}return out}
-async function readEmps(buf){const f=await unzip(buf),X=t=>new DOMParser().parseFromString(t,'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+
+const colIdx=c=>[...c].reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1;
+async function xlsxGrid(buf){const f=await unzip(buf),X=t=>new DOMParser().parseFromString(t,'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
  const text=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
- const shared=f['xl/sharedStrings.xml']?tags(X(f['xl/sharedStrings.xml']),'si').map(text):[];
- const emps=[],warn=[];
- for(const name of Object.keys(f).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k))){let cols=null;
-  for(const row of tags(X(f[name]),'row')){const cells={};
-   for(const c of tags(row,'c')){const key=(c.getAttribute('r')||'').replace(/\d/g,''),t=c.getAttribute('t'),val=tags(c,'v')[0]?.textContent??'';
-    cells[key]=(t==='s'?shared[+val]:t==='inlineStr'?text(c):val).trim()}
-   if(!cols){const find=re=>Object.keys(cells).find(k=>re.test(norm(cells[k])));const n=find(/اسم/),d=find(/اداره|قسم/),id=find(/قومي|بطاقه/);if(n&&d&&id)cols={n,d,id};continue}
-   const n=cells[cols.n];if(!n||/^الاجمالي/.test(norm(n)))continue;
-   let id=latin(cells[cols.id]||'').replace(/\s/g,'');if(/^[\d.]+E\+?\d+$/i.test(id))id=String(Number(id));if(!/^\d{14}$/.test(id))warn.push(n);
-   emps.push({n,d:cells[cols.d]||'',id})}}
- return{emps,warn}}
-
-
-function setEmps(emps,warn){S.emps=emps;S.rows=[];save();render();const m=$('fileMsg');
- m.textContent=`${emps.length} موظف محمّلين`+(warn.length?` | راجع الرقم القومي (14 رقم) لـ: ${warn.slice(0,4).join('، ')}`:'');m.className=warn.length?'bad':'';
+ const shared=f['xl/sharedStrings.xml']?tags(X(f['xl/sharedStrings.xml']),'si').map(text):[];const out=[];
+ for(const name of Object.keys(f).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort()){const rows=[];
+  for(const row of tags(X(f[name]),'row')){const arr=[];
+   for(const c of tags(row,'c')){const t=c.getAttribute('t'),val=tags(c,'v')[0]?.textContent??'';arr[colIdx((c.getAttribute('r')||'A').replace(/\d/g,''))]=(t==='s'?shared[+val]:t==='inlineStr'?text(c):val).trim()}
+   rows.push(arr)}out.push(rows)}return out}
+// xls القديمة: حاوية OLE ثم سجلات BIFF8
+function xlsGrid(buf){const u=new Uint8Array(buf),v=new DataView(buf),BAD=0xFFFFFFFA;
+ const ss=1<<v.getUint16(30,true),mss=1<<v.getUint16(32,true),off=i=>(i+1)*ss;
+ const fatIds=[];for(let i=0;i<109;i++){const x=v.getUint32(76+i*4,true);if(x<BAD)fatIds.push(x)}
+ let d=v.getUint32(68,true);for(let n=v.getUint32(72,true);n>0&&d<BAD;n--){const o=off(d);for(let i=0;i<ss/4-1;i++){const x=v.getUint32(o+i*4,true);if(x<BAD)fatIds.push(x)}d=v.getUint32(o+ss-4,true)}
+ const fat=[];for(const id of fatIds){const o=off(id);for(let i=0;i<ss/4;i++)fat.push(v.getUint32(o+i*4,true))}
+ const chain=(s,t)=>{const r=[];let g=0;while(s<BAD&&g++<1e6&&s!==undefined){r.push(s);s=t[s]}return r};
+ const cat=parts=>{const n=parts.reduce((a,p)=>a+p.length,0),o=new Uint8Array(n);let k=0;for(const p of parts){o.set(p,k);k+=p.length}return o};
+ const big=(s,size)=>{const b=cat(chain(s,fat).map(i=>u.subarray(off(i),off(i)+ss)));return size!=null?b.subarray(0,size):b};
+ const dir=big(v.getUint32(48,true)),dv=new DataView(dir.buffer,dir.byteOffset,dir.byteLength);let root=null,wb=null;
+ for(let o=0;o+128<=dir.length;o+=128){const nl=dv.getUint16(o+64,true),type=dir[o+66];let nm='';for(let i=0;i<nl-2;i+=2)nm+=String.fromCharCode(dv.getUint16(o+i,true));
+  const e={nm,type,start:dv.getUint32(o+116,true),size:dv.getUint32(o+120,true)};if(type===5)root=e;if(type===2&&(nm==='Workbook'||nm==='Book'))wb=e}
+ if(!wb)throw new Error('ملف Excel قديم جدًا أو مش Excel');
+ let W;if(wb.size<v.getUint32(56,true)){const mf=big(v.getUint32(60,true)),mfv=new DataView(mf.buffer,mf.byteOffset,mf.byteLength),mt=[];for(let i=0;i+4<=mf.length;i+=4)mt.push(mfv.getUint32(i,true));
+  const ms=big(root.start,root.size);W=cat(chain(wb.start,mt).map(i=>ms.subarray(i*mss,i*mss+mss))).subarray(0,wb.size)}else W=big(wb.start,wb.size);
+ const w=new DataView(W.buffer,W.byteOffset,W.byteLength);
+ if(w.getUint16(0,true)!==0x809||w.getUint16(4,true)!==0x600)throw new Error('صيغة xls قديمة (قبل 97). احفظ الملف كـ xlsx');
+ let p=0,sst=[];const sheets=[];
+ while(p+4<=W.length){const id=w.getUint16(p,true),len=w.getUint16(p+2,true),o=p+4;
+  if(id===0x85&&W[o+5]===0)sheets.push(w.getUint32(o,true));
+  if(id===0xFC){const chunks=[W.subarray(o+8,o+len)],cnt=w.getUint32(o+4,true);let q=o+len;
+   while(q+4<=W.length&&w.getUint16(q,true)===0x3C){const l=w.getUint16(q+2,true);chunks.push(W.subarray(q+4,q+4+l));q+=4+l}
+   sst=parseSST(chunks,cnt);p=q;continue}
+  if(id===0x0A)break;p=o+len}
+ const rk=x=>{let n;if(x&2)n=(x|0)>>2;else{const b=new DataView(new ArrayBuffer(8));b.setUint32(4,(x&0xFFFFFFFC)>>>0,true);n=b.getFloat64(0,true)}return x&1?n/100:n};
+ const out=[];
+ for(const start of sheets){const rows=[];let depth=0,lf=null;const set=(r,c,x)=>{(rows[r]||(rows[r]=[]))[c]=String(x).trim()};p=start;
+  while(p+4<=W.length){const id=w.getUint16(p,true),len=w.getUint16(p+2,true),o=p+4;
+   if(id===0x809)depth++;else if(id===0x0A){depth--;if(depth<=0)break}
+   else if(depth===1){const r=w.getUint16(o,true),c=w.getUint16(o+2,true);
+    if(id===0xFD)set(r,c,sst[w.getUint32(o+6,true)]??'');
+    else if(id===0x204){const n=w.getUint16(o+6,true),fl=W[o+8];let t='';for(let i=0;i<n;i++)t+=String.fromCharCode(fl&1?w.getUint16(o+9+i*2,true):W[o+9+i]);set(r,c,t)}
+    else if(id===0x203)set(r,c,w.getFloat64(o+6,true));
+    else if(id===0x27E)set(r,c,rk(w.getUint32(o+6,true)));
+    else if(id===0xBD){const n=(len-6)/6;for(let i=0;i<n;i++)set(r,c+i,rk(w.getUint32(o+4+i*6+2,true)))}
+    else if(id===0x06){if(W[o+12]===0xFF&&W[o+13]===0xFF)lf=[r,c];else set(r,c,w.getFloat64(o+6,true))}
+    else if(id===0x207&&lf){const n=w.getUint16(o,true),fl=W[o+2];let t='';for(let i=0;i<n;i++)t+=String.fromCharCode(fl&1?w.getUint16(o+3+i*2,true):W[o+3+i]);set(lf[0],lf[1],t);lf=null}}
+   p=o+len}
+  out.push(rows)}
+ return out}
+function parseSST(chunks,count){const out=[];let ci=0,pos=0,cur=chunks[0];
+ const need=()=>{while(cur&&pos>=cur.length){ci++;cur=chunks[ci];pos=0}return!!cur};
+ const b1=()=>{need();return cur?cur[pos++]:0},b2=()=>b1()|(b1()<<8),b4=()=>(b2()|(b2()<<16))>>>0;
+ for(let k=0;k<count;k++){if(!need())break;const cch=b2(),fl=b1();let runs=0,ph=0;if(fl&8)runs=b2();if(fl&4)ph=b4();
+  let wide=fl&1,s='',left=cch;
+  while(left>0){if(pos>=cur.length){ci++;cur=chunks[ci];pos=0;if(!cur)break;wide=cur[pos++]&1}
+   const per=wide?2:1,take=Math.min(left,Math.floor((cur.length-pos)/per));if(take<=0){pos=cur.length;continue}
+   for(let j=0;j<take;j++){s+=String.fromCharCode(wide?cur[pos]|(cur[pos+1]<<8):cur[pos]);pos+=per}left-=take}
+  let skip=runs*4+ph;while(skip>0&&need()){const t=Math.min(skip,cur.length-pos);pos+=t;skip-=t}
+  out.push(s)}return out}
+function htmlGrid(t){const doc=new DOMParser().parseFromString(t,'text/html');return[...doc.querySelectorAll('table')].map(tb=>[...tb.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>c.textContent.trim())))}
+function csvGrid(t){t=t.replace(/^﻿/,'');const first=t.split('\n')[0]||'',dl=['\t',';','|',',','،'].map(d=>[d,first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0],rows=[];let row=[],cur='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===dl){row.push(cur.trim());cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur.trim());rows.push(row);row=[];cur=''}else cur+=c}
+ if(cur||row.length){row.push(cur.trim());rows.push(row)}return[rows]}
+async function readGrid(buf){const u=new Uint8Array(buf);
+ if(u[0]===0x50&&u[1]===0x4B)return xlsxGrid(buf);
+ if(u[0]===0xD0&&u[1]===0xCF&&u[2]===0x11&&u[3]===0xE0)return xlsGrid(buf);
+ let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('windows-1256').decode(buf)}
+ return/<table/i.test(t)?htmlGrid(t):csvGrid(t)}
+const idStr=x=>{let t=latin(String(x??'')).replace(/\s/g,'');if(/^[\d.]+E\+?\d+$/i.test(t))t=String(Number(t));return t.replace(/\.0+$/,'')};
+async function readEmps(buf){const grids=await readGrid(buf),emps=[],warn=[],seen=new Map();let dups=0;
+ for(const rows of grids){let c=null;
+  for(let k=0;k<rows.length;k++){const row=rows[k]||[];
+   if(!c){if(k>20)break;const f=re=>{for(let i=0;i<row.length;i++)if(row[i]&&re.test(norm(row[i])))return i;return-1};const n=f(/اسم/),id=f(/قومي|بطاقه/);if(n>=0&&id>=0)c={n,id,d:f(/اداره|قسم/)};continue}
+   const n=(row[c.n]||'').trim();if(!n||/^الاجمالي/.test(norm(n)))continue;
+   const id=idStr(row[c.id]),dept=c.d>=0?(row[c.d]||'').trim():'',key=/^\d{14}$/.test(id)?id:norm(n)+'|'+id;
+   if(seen.has(key)){dups++;const e=seen.get(key);if(!e.d&&dept)e.d=dept;continue}
+   if(!/^\d{14}$/.test(id))warn.push(n);const e={n,d:dept,id};seen.set(key,e);emps.push(e)}}
+ return{emps,warn,dups}}
+// فتح كشف اتحفظ قبل كده من البرنامج
+async function readReport(buf){const grids=await readGrid(buf),rows=[],newEmps=[];
+ for(const g of grids){let c=null;
+  for(let k=0;k<g.length;k++){const row=g[k]||[];
+   if(!c){if(k>20)break;const f=re=>{for(let i=0;i<row.length;i++)if(row[i]&&re.test(norm(row[i])))return i;return-1};const n=f(/اسم/),a=f(/مبلغ/);if(n>=0&&a>=0)c={n,a,d:f(/اداره|قسم/),id:f(/قومي|بطاقه/)};continue}
+   const name=(row[c.n]||'').trim();if(!name||/^الاجمالي/.test(norm(name)))continue;
+   const amt=Number(latin(String(row[c.a]??'')).replace(/[,٬،\s]/g,''));if(!(amt>0))continue;
+   const id=c.id>=0?idStr(row[c.id]):'';let i=id?S.emps.findIndex(e=>e.id===id):-1;if(i<0)i=S.emps.findIndex(e=>norm(e.n)===norm(name));
+   if(i<0){S.emps.push({n:name,d:c.d>=0?(row[c.d]||'').trim():'',id});i=S.emps.length-1;newEmps.push(name)}
+   rows.push({q:name,i,amt})}}
+ return{rows,newEmps}}
+function setEmps(emps,warn,dups){const old=S.emps;let lost=0;S.emps=emps;
+ S.rows=S.rows.map(x=>{const e=old[x.i];if(!e){lost++;return null}let i=emps.findIndex(y=>e.id&&y.id===e.id);if(i<0)i=emps.findIndex(y=>norm(y.n)===norm(e.n));if(i<0){lost++;return null}return{...x,i}}).filter(Boolean);
+ resetDraft();save();render();const m=$('fileMsg');
+ m.textContent=`${ar(emps.length)} موظف محمّلين`+(dups?` (شلت ${ar(dups)} صف مكرر بنفس الرقم القومي)`:'')+(S.rows.length?` | الصفوف اللي في الكشف فضلت (${ar(S.rows.length)})`:'')+(lost?` | ${ar(lost)} صف اتشال لأن الموظف مش في الشيت الجديد`:'')+(warn.length?` | راجع الرقم القومي (14 رقم) لـ: ${warn.slice(0,4).join('، ')}`:'');m.className=warn.length||lost?'bad':'';
  if(emps.length)$('setup').open=false}
-$('file').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const m=$('fileMsg');
- try{const r=await readEmps(await f.arrayBuffer());if(!r.emps.length){m.textContent='ملقتش أعمدة الاسم والإدارة والرقم القومي في الصف الأول.';m.className='bad';return}setEmps(r.emps,r.warn)}
- catch(e){m.textContent='ما قدرتش أقرا الملف ('+(e&&e.message||e)+'). لازم Excel بصيغة xlsx. أو الزق الأعمدة في الخانة اللي تحت.';m.className='bad'}};
-$('load').onclick=()=>{const emps=[],warn=[];$('paste').value.split('\n').filter(l=>l.trim()).forEach(l=>{const p=l.split(/\t|,|،|;/).map(x=>x.trim());if(p.length<3||/^اسم|^الاسم/.test(norm(p[0])))return;const id=latin(p[2]).replace(/\s/g,'');if(!/^\d{14}$/.test(id))warn.push(p[0]);emps.push({n:p[0],d:p[1],id})});
- if(!emps.length){$('fileMsg').textContent='ما لقيتش أسماء. كل موظف في سطر: الاسم، الإدارة، الرقم القومي.';$('fileMsg').className='bad';return}setEmps(emps,warn);$('paste').value=''};
-// فهم الكلام: كل اسم وبعده مبلغه
+async function isReport(buf){const gs=await readGrid(buf);for(const g of gs)for(let k=0;k<Math.min(g.length,20);k++){const t=(g[k]||[]).map(c=>norm(c||''));if(t.some(x=>/اسم/.test(x))&&t.some(x=>/مبلغ/.test(x)))return true}return false}
+$('file').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const m=$('fileMsg');m.className='';
+ try{const buf=await f.arrayBuffer();
+  if(await isReport(buf)){const r=await readReport(buf);if(!r.rows.length){m.textContent='الملف فيه عمود مبلغ بس مفيهوش صفوف فيها مبلغ.';m.className='bad';return}
+   S.rows=r.rows;resetDraft();save();render();m.textContent=`اتفتح كشف فيه ${ar(r.rows.length)} صف. عدّل عليه وضيف تحته.`+(r.newEmps.length?` (${ar(r.newEmps.length)} موظف اتضافوا من الكشف نفسه)`:'');$('setup').open=false}
+  else{const r=await readEmps(buf);if(!r.emps.length){m.textContent='ملقتش عمودين على الأقل: الاسم والرقم القومي (والإدارة لو موجودة) في أول 20 صف.';m.className='bad';return}setEmps(r.emps,r.warn,r.dups)}}
+ catch(e){m.textContent='ما قدرتش أقرا الملف ('+(e&&e.message||e)+'). جرّب تحفظ الشيت xlsx.';m.className='bad'}};
+// فهم الكلام: كل اسم وبعده مبلغه (بالأرقام أو بالكلام: بألف، ألف وخمسمية، خمس تلاف ونص)
+const NW=(()=>{const m={};const add=(o,k)=>Object.entries(o).forEach(([w,v])=>m[w]=[k,v]);
+ add({'واحد':1,'اتنين':2,'اثنين':2,'تلات':3,'ثلاث':3,'تلاته':3,'ثلاثه':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'تمن':8,'تمان':8,'تمانيه':8,'ثمانيه':8,'ثمان':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10},'u');
+ add({'عشرين':20,'تلاتين':30,'ثلاثين':30,'اربعين':40,'خمسين':50,'ستين':60,'سبعين':70,'تمانين':80,'ثمانين':80,'تسعين':90},'t');
+ add({'ميه':100,'مايه':100,'مئه':100,'ميتين':200,'ماتين':200,'مئتين':200,'تلتميه':300,'تلاتميه':300,'ثلاثميه':300,'ثلثميه':300,'ربعميه':400,'اربعميه':400,'خمسميه':500,'خمسمايه':500,'خمسمئه':500,'ستميه':600,'سبعميه':700,'تمنميه':800,'ثمانميه':800,'تسعميه':900},'h');
+ add({'الف':1000,'الالف':1000,'الاف':1000,'تلاف':1000},'k');add({'الفين':2000},'k2');add({'نص':0,'نصف':0},'half');return m})();
+function numWords(t){const tk=t.split(' ').filter(x=>x!==''),out=[];
+ const kind=w=>{if(/^\d+$/.test(w))return['d',+w];if(NW[w])return NW[w];if(w.length>2&&(w[0]==='و'||w[0]==='ب')&&NW[w.slice(1)])return NW[w.slice(1)];return null};
+ for(let i=0;i<tk.length;){if(!kind(tk[i])){out.push(tk[i]);i++;continue}
+  let j=i;const run=[];
+  while(j<tk.length){const kk=kind(tk[j]);if(kk){if(run.length&&run[run.length-1][0]===kk[0]&&['d','k','k2','h','t'].includes(kk[0]))break;run.push(kk);j++}else if(tk[j]==='و'&&j+1<tk.length&&kind(tk[j+1]))j++;else break}
+  if(!run.some(x=>'dhkt'.includes(x[0])||x[0]==='k2')){out.push(...tk.slice(i,j));i=j;continue}
+  let total=0,chunk=0,last=0;
+  for(const[a,v]of run){if(a==='d'||a==='u'||a==='t'||a==='h'){chunk+=v;last=a==='h'?100:a==='t'?10:1}
+   else if(a==='k'){total+=(chunk||1)*1000;chunk=0;last=1000}else if(a==='k2'){total+=2000;last=1000}
+   else if(a==='half'){chunk+=last>=1000?500:last>=100?50:0}}
+  out.push(String(total+chunk));i=j}
+ return out.join(' ')}
 function parse(text){
  let t=' '+latin(text).replace(/(\d)[,٬](?=\d{3})/g,'$1')+' ';
- const units={'تلات':3,'ثلاث':3,'تلاته':3,'ثلاثه':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'تمن':8,'تمان':8,'تمانيه':8,'ثمانيه':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10};
- t=norm(t).replace(/[،,.؛]/g,' | ').split(' ').join('  ');t=' '+t+' ';
- t=t.replace(/ (\d+) +(الف|الاف|تلاف)(?= )/g,(m,n)=>' '+n*1000);
- for(const[w,n]of Object.entries(units))t=t.replace(new RegExp(` ${w} +(الاف|تلاف)(?= )`,'g'),' '+n*1000);
- t=t.replace(/ الفين(?= )/g,' 2000').replace(/ الف(?= )/g,' 1000').replace(/(\d+)/g,' $1 ');
+ t=norm(t).replace(/[،,.؛]/g,' | ');
+ t=' '+numWords(t).replace(/(\d+)/g,' $1 ')+' ';
  const parts=t.split(/(\d+)/),items=[];let total=null,rest='';
- const clean=raw=>raw.replace(/\|/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>!/^(و|ادي|وادي|اديله|هدي|اعطي|واعطي|جنيه|وجنيه|مبلغ|ياخد|هياخد)$/.test(w)).join(' ');
+ const clean=raw=>raw.replace(/\|/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>!/^(و|ادي|وادي|اديله|هدي|اعطي|واعطي|جنيه|وجنيه|مبلغ|ياخد|هياخد|ماشي|تمام|اه|ايوه|حط|حطله|له|ليه|لها|خليه|خلي|بقي|كده)$/.test(w)).join(' ');
  for(let i=0;i<parts.length;i+=2){const name=clean(parts[i]);
   if(parts[i+1]===undefined){rest=name;continue}
   const amt=+parts[i+1];
-  if(/اجمالي|الكلي|التوتال/.test(name))total=amt;else if(name)items.push({q:name,amt})}
+  if(/اجمالي|الكلي|التوتال/.test(name))total=amt;else items.push({q:name,amt})}
  return{total,items,rest}}
-// البحث: كل كلمات الاسم المنطوق لازم تكون موجودة بنفس الترتيب في اسم الموظف
-function find(q){const w=norm(q).split(' ').filter(Boolean);if(!w.length)return[];const all=[];
- S.emps.forEach((e,i)=>{const p=norm(e.n).split(' ');let k=0,ok=true;for(const x of w){const j=p.indexOf(x,k);if(j<0){ok=false;break}k=j+1}if(ok)all.push([i,p.length===w.length]);});
- const ex=all.filter(a=>a[1]).map(a=>a[0]);return ex.length?ex:all.map(a=>a[0])}
-let pending='';
+// البحث بالشبه: مش لازم الاسم كامل، ويتحمل غلطات الصوت
+const nw=e=>{if(!e._w)Object.defineProperty(e,'_w',{value:norm(e.n).split(' '),writable:true,configurable:true,enumerable:false});return e._w};
+const inv=e=>{if(Object.hasOwn(e,'_w'))e._w=null};
+const ph=w=>w.replace(/[صث]/g,'س').replace(/[ذظ]/g,'ز').replace(/ط/g,'ت').replace(/ض/g,'د').replace(/ق/g,'ك').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[ايى]$/,'ي');
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function ws(q,n){if(q===n)return 0;if(ph(q)===ph(n))return 1;if(q.length>=3&&n.startsWith(q))return 1;
+ const m=q.length>=8?2:q.length>=4?1:0;return m&&lev(ph(q),ph(n),m)<=m?1:9}
+function find(q){const w=norm(q).split(' ').filter(Boolean),none=[];none.tier=0;if(!w.length)return none;
+ const run=ordered=>{const res=[];S.emps.forEach((e,i)=>{const p=nw(e),used=new Set();let k=0,sc=0,ok=true;
+   for(const x of w){let best=-1,bs=9;for(let j=ordered?k:0;j<p.length;j++){if(!ordered&&used.has(j))continue;const v=ws(x,p[j]);if(v<bs){bs=v;best=j;if(v===0)break}}
+    if(best<0){ok=false;break}sc+=bs;used.add(best);if(ordered)k=best+1}
+   if(ok)res.push([i,sc,p.length===w.length])});return res};
+ for(const ord of[true,false]){const r=run(ord);if(!r.length)continue;const best=Math.min(...r.map(x=>x[1])),sel=r.filter(x=>x[1]===best),ex=sel.filter(x=>x[2]);
+  const out=(ex.length?ex:sel).map(x=>x[0]);out.tier=best>0||!ord?1:0;return out}
+ return none}
+let D={q:'',i:null,amt:0,cands:null,fz:false};
+const CMD='ضيف|ضيفه|ضيفها|اضف|اضافه|اضيف|سجل|سجله';
+function drawDraft(){const e=D.i===null?null:S.emps[D.i];
+ $('dInfo').textContent=e?`${e.n} — ${e.d}${D.amt?' — '+fmt(D.amt):''}`:D.cands?D.cands.map((i,n)=>`${ar(n+1)}) ${S.emps[i].n} (${[S.emps[i].d,'…'+ar(S.emps[i].id.slice(-4))].filter(Boolean).join(' · ')})`).join('  '):D.q?'مش موجود في الشيت':D.amt?'المبلغ '+fmt(D.amt):''}
+const resetDraft=()=>{D={q:'',i:null,amt:0,cands:null,fz:false};drawDraft()};
+function setName(q){D.q=q;const c=find(q);D.cands=c.length>1?c.slice(0,4):null;D.i=c.length===1?c[0]:null;D.fz=c.length===1&&c.tier>0;drawDraft()}
+function guide(){if(D.cands)say('عندي أكتر من واحد. قول: واحد، اتنين، الإدارة، أو ماشي للأول',true);
+ else if(D.q&&D.i===null)say(`ما لقيتش "${D.q}" في الشيت. قول الاسم تاني`,true);
+ else if(D.i!==null&&!D.amt)say('قول المبلغ');else if(D.i!==null&&D.amt)say('قول: ضيف')}
+function tryChoose(t){const c=D.cands,P=[[/^(ماشي|تمام|اه|ايوه|اول|الاول|واحد|1)( |$)/,0],[/^(تاني|التاني|اتنين|2)( |$)/,1],[/^(تالت|التالت|تلاته|3)( |$)/,2],[/^(رابع|الرابع|اربعه|4)( |$)/,3]];
+ for(const[re,k]of P){const m=t.match(re);if(m){if(k>=c.length)return null;D.i=c[k];D.cands=null;D.fz=false;return t.slice(m[0].length)}}
+ const keep=new RegExp(`(^| )(${CMD})( |$)`).test(t)?' ضيف ':'';
+ const d=c.filter(i=>norm(S.emps[i].d).split(' ').every(w=>t.includes(w)));if(d.length===1){D.i=d[0];D.cands=null;D.fz=false;return keep}
+ const w=norm(D.q+' '+t).split(' '),m=c.filter(i=>{const p=norm(S.emps[i].n).split(' ');return w.every(y=>p.includes(y))});
+ if(m.length===1){D.i=m[0];D.cands=null;D.fz=false;return keep}return null}
+function commit(){if(D.i===null){say(D.cands?'اختار الموظف الأول: واحد أو اتنين':'قول الاسم الأول',true);return}
+ if(!D.amt){say('قول المبلغ الأول',true);return}
+ const e=S.emps[D.i],a=D.amt;if(a>room()){blockedMsg=true;say(`المبلغ ده هيعدّي الإجمالي. الفاضل ${fmt(room())} بس. قول مبلغ أقل.`,true);return}const fz=D.fz;lastCommit={amt:a,t:Date.now()};S.rows.push({q:D.q,i:D.i,amt:a,fz});resetDraft();save();render(true);say(`اتضاف${fz?' بالشبه (راجع الاسم)':''}: ${e.n} — ${fmt(a)}. الاسم اللي بعده…`,fz);return true}
+let lastCommit=null,blockedMsg=false;
+const spentNow=()=>S.rows.reduce((t,x)=>t+x.amt,0),room=()=>S.total?S.total-spentNow():Infinity;
+function fill(seg){
+ const same=/(^| )(نفس المبلغ|نفس الفلوس|نفسه|زيه|زي اللي قبله|زي اللي فات)(?= |$)/g;let useLast=false,sg=norm(seg);
+ if(same.test(sg)){useLast=true;sg=sg.replace(same,' ')}
+ const r=parse(sg);if(r.total!==null){S.total=r.total;save();render()}
+ const park=()=>{if(D.q&&D.i===null&&D.amt>0){if(D.amt>room()){blockedMsg=true;say(`"${D.q}" ما اتسجلش: المبلغ هيعدّي الإجمالي (الفاضل ${fmt(room())})`,true);resetDraft();return}S.rows.push({q:D.q,i:null,amt:D.amt,fz:false});resetDraft();save();render(true)}};
+ r.items.forEach(x=>{
+  if(!x.q&&D.i===null&&!D.q&&lastCommit&&lastCommit.amt===x.amt&&Date.now()-lastCommit.t<6000)return;
+  if(x.q){park();setName(x.q)}
+  if(x.amt>0){D.amt=x.amt;drawDraft()}
+  if(D.i!==null&&D.amt>0)commit()});
+ if(r.rest){park();if(!(D.cands&&tryChoose(norm(r.rest))!==null))setName(r.rest);drawDraft()}
+ if(useLast&&lastCommit&&D.i!==null&&!D.amt){D.amt=lastCommit.amt;commit()}}
 function ingest(text){if(!S.emps.length){say('ارفع شيت الموظفين الأول',true);$('setup').open=true;return}
- const r=parse(pending+' '+text);pending=r.rest||'';if(r.total!==null)S.total=r.total;
- r.items.forEach(x=>{const c=find(x.q);S.rows.push({q:x.q,amt:x.amt,i:c.length===1?c[0]:null})});
- save();render(r.items.length>0);
- say(pending?`سمعت "${pending}" وناقص المبلغ`:r.items.length?`اتضاف ${r.items.length}. كمّل…`:r.total!==null?'اتسجل الإجمالي':'ما فهمتش. قول الاسم وبعده المبلغ.',!pending&&!r.items.length&&r.total===null)}
+ blockedMsg=false;
+ let t=norm(latin(text));if(!t)return;
+ if(D.cands){const rest=tryChoose(t);if(rest!==null){t=norm(rest);drawDraft()}}
+ const parts=(' '+t+' ').split(new RegExp(` (${CMD})(?= )`));let did=false;
+ parts.forEach((p,k)=>{if(k%2===0){if(p.trim()){fill(p);did=true}}else{if(commit())did=true;else did=true}});
+ if(D.i!==null&&D.amt>0&&commit())did=true;
+ if(!blockedMsg&&(D.q||D.amt||D.cands))guide();else if(!did)say('ما فهمتش. قول الاسم، وبعدين المبلغ، وبعدين ضيف.',true)}
+let tm=null;
+function run(keep){clearTimeout(tm);const v=$('cmd').value;if(!v.trim())return;$('cmd').value='';ingest(v);if(keep===true)$('cmd').focus()}
+$('cmd').addEventListener('input',()=>{clearTimeout(tm);const t=norm(latin($('cmd').value));tm=setTimeout(()=>run(true),/(\d|الف|الالف|الاف|الفين|تلاف|ميه|ميتين|ميتين|خمسميه|نص|نفسه|المبلغ)\s*$/.test(t)?450:1100)});
+$('cmd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run(true)}});
+$('cmd').addEventListener('blur',run);
+$('undo').onclick=()=>{if(S.rows.length){S.rows.pop();save();render();say('اتمسح آخر صف')}};
 function el(t,txt,c){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
 function render(scroll){
  const sumv=S.rows.reduce((a,x)=>a+x.amt,0),rem=S.total-sumv;
  $('total').value=S.total?fmt(S.total):'';$('spent').textContent=fmt(sumv);$('rem').textContent=S.total?fmt(rem):'—';$('rem').className=rem<0?'neg':'';
- $('sumEmp').textContent=`شيت الموظفين (${S.emps.length})`;
+ $('sumEmp').textContent='فتح ملف';$('sumEmps').textContent=`الموظفين (${ar(S.emps.length)}) · عرض وتعديل`;
  const B=$('body');B.textContent='';$('empty').hidden=S.rows.length>0;
  const cnt={};S.rows.forEach(x=>{if(x.i!==null)cnt[x.i]=(cnt[x.i]||0)+1});
  S.rows.forEach((x,k)=>{const tr=el('tr'),e=x.i===null?null:S.emps[x.i];
-  if(!e||cnt[x.i]>1)tr.className='amb';
-  const num=el('td',k+1),b=el('button','✕');b.setAttribute('aria-label','حذف الصف');b.onclick=()=>{S.rows.splice(k,1);save();render()};num.append(b);tr.append(num);
+  if(!e||cnt[x.i]>1||x.fz)tr.className='amb';
+  const num=el('td',ar(k+1)),b=el('button','✕');b.setAttribute('aria-label','حذف الصف');b.onclick=()=>{S.rows.splice(k,1);save();render()};num.append(b);tr.append(num);
   const n=el('td',null,'n');
-  if(e)n.textContent=e.n+(cnt[x.i]>1?' (متكرر!)':'');
+  if(e){n.textContent=e.n+(cnt[x.i]>1?' (متكرر!)':'')+(x.fz?' (بالشبه، دوس عليه لو صح)':'');if(x.fz)n.onclick=()=>{x.fz=false;save();render()}}
   else{const sel=el('select');sel.setAttribute('aria-label','اختار الموظف');const c=find(x.q);sel.add(new Option(`اختار: ${x.q}`,''));
    [...c,...S.emps.map((_,i)=>i).filter(i=>!c.includes(i))].forEach(i=>sel.add(new Option(`${S.emps[i].n} - ${S.emps[i].d}`,i)));
    sel.onchange=()=>{x.i=sel.value===''?null:+sel.value;save();render()};n.append(sel)}
   tr.append(n,el('td',e?e.d:'—'));
-  const a=el('td'),inp=el('input','', 'amt');inp.inputMode='numeric';inp.value=x.amt;inp.setAttribute('aria-label','المبلغ');
-  inp.onchange=()=>{const v=latin(inp.value).replace(/[,\s]/g,'');x.amt=/^\d+$/.test(v)?+v:0;save();render()};a.append(inp);
-  const id=el('td',e?e.id:'—','id');
+  const a=el('td'),inp=el('input','', 'amt');inp.inputMode='numeric';inp.value=ar(x.amt);inp.setAttribute('aria-label','المبلغ');
+  inp.onchange=()=>{const v=latin(inp.value).replace(/[,٬،\s]/g,''),nv=/^\d+$/.test(v)?+v:0;if(S.total&&spentNow()-x.amt+nv>S.total){say(`المبلغ ده هيعدّي الإجمالي. أقصى مبلغ للصف ده ${fmt(S.total-spentNow()+x.amt)}.`,true);render();return}x.amt=nv;save();render()};a.append(inp);
+  const id=el('td',e?ar(e.id):'—','id');
   tr.append(a,id);B.append(tr)});
  const err=!S.rows.length?'الكشف فاضي':S.rows.some(x=>x.i===null)?'اختار الموظف في الصفوف الصفرا':Object.values(cnt).some(c=>c>1)?'فيه موظف متكرر':S.rows.some(x=>x.amt<=0)?'فيه مبلغ ناقص':S.total&&rem<0?`المصروف زاد ${fmt(-rem)} عن الإجمالي`:'';
  $('xl').disabled=!!err;$('xl').title=err;window._err=err;
  if(scroll)window.scrollTo(0,document.body.scrollHeight)}
-$('total').onchange=e=>{const v=latin(e.target.value).replace(/[,\s]/g,'');S.total=/^\d+$/.test(v)?+v:0;save();render()};
-$('go').onclick=()=>{if($('cmd').value.trim()){ingest($('cmd').value);$('cmd').value=''}};
-$('cmd').onkeydown=e=>{if(e.key==='Enter')$('go').onclick()};
-$('xl').onclick=()=>{if(window._err){say(window._err,true);return}
- const blob=buildXlsx(S.rows.map(x=>({e:S.emps[x.i],amt:x.amt})));
- if(window.Android&&Android.saveFile){const fr=new FileReader();fr.onload=()=>Android.saveFile(fr.result.split(',')[1],'كشف-المكافآت.xlsx');fr.readAsDataURL(blob)}
- else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='كشف-المكافآت.xlsx';document.body.append(a);a.click();a.remove();say('الملف اتنزّل')}};
+$('total').onchange=e=>{const v=latin(e.target.value).replace(/[,٬،\s]/g,''),nv=/^\d+$/.test(v)?+v:0;if(nv>0&&nv<spentNow()){say(`الإجمالي أقل من المصروف (${fmt(spentNow())}). امسح صفوف الأول.`,true);render();return}S.total=nv;save();render()};
+function saveBlob(blob,name){
+ if(window.Android&&Android.saveFile){const fr=new FileReader();fr.onload=()=>Android.saveFile(fr.result.split(',')[1],name);fr.readAsDataURL(blob)}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();say('الملف اتنزّل')}}
+$('xl').onclick=()=>{if(window._err){say(window._err,true);return}saveBlob(buildXlsx(S.rows.map(x=>({e:S.emps[x.i],amt:x.amt}))),'كشف-المكافآت.xlsx')};
+$('exEmps').onclick=()=>{if(!S.emps.length){say('مفيش موظفين',true);return}
+ saveBlob(buildXlsx([],{name:'الموظفين',heads:['م','الاسم','الإدارة','الرقم القومي'],w:[6,32,20,22],money:-1,rows:S.emps.map((e,i)=>[ar(i+1),e.n,e.d,ar(e.id)])}),'شيت-الموظفين.xlsx')};
+// عرض الموظفين وتعديلهم
+function renderEmps(){const q=norm($('esearch').value),L=$('elist');L.textContent='';
+ let idx=S.emps.map((e,i)=>i);if(q){const w=q.split(' ');idx=idx.filter(i=>{const t=norm(S.emps[i].n+' '+S.emps[i].d+' '+S.emps[i].id);return w.every(x=>t.includes(x))})}
+ $('ecount').textContent=`${ar(idx.length)} موظف`+(idx.length>40?' (معروض أول ٤٠، اكتب في البحث)':'');
+ idx.slice(0,40).forEach(i=>{const e=S.emps[i],box=el('div',null,'erow');
+  const mk=(key,ph)=>{const inp=el('input');inp.value=key==='id'?ar(e[key]):e[key];inp.placeholder=ph;inp.setAttribute('aria-label',ph);
+   inp.onchange=()=>{let v=inp.value.trim();if(key==='id')v=idStr(v);e[key]=v;inv(e);save();render()};return inp};
+  const del=el('button','حذف الموظف');del.onclick=()=>{if(S.rows.some(x=>x.i===i)){say('الموظف ده في الكشف. امسح صفه الأول.',true);return}
+   S.emps.splice(i,1);S.rows.forEach(x=>{if(x.i!==null&&x.i>i)x.i--});resetDraft();save();render();renderEmps()};
+  box.append(mk('n','الاسم'),mk('d','الإدارة'),mk('id','الرقم القومي'),del);L.append(box)})}
+$('empsBox').addEventListener('toggle',()=>{if($('empsBox').open)renderEmps()});
+$('esearch').oninput=renderEmps;
+$('eadd').onclick=()=>{const n=$('en').value.trim(),d=$('ed').value.trim(),id=idStr($('ei').value);
+ if(!n){say('اكتب اسم الموظف',true);return}if(id&&S.emps.some(e=>e.id===id)){say('الرقم القومي ده موجود قبل كده',true);return}
+ S.emps.push({n,d,id});$('en').value=$('ed').value=$('ei').value='';save();render();renderEmps();say(`اتضاف الموظف ${n}`+(/^\d{14}$/.test(id)?'':' (راجع الرقم القومي، لازم 14 رقم)'))};
 function twice(b,fn){const label=b.textContent;b.onclick=()=>{if(b.textContent===label){b.textContent='دوس تاني للتأكيد';return}b.textContent=label;fn();save();render()}}
-twice($('new'),()=>{S.rows=[];S.total=0;pending=''});
-twice($('wipe'),()=>{S={emps:[],rows:[],total:0};pending='';$('file').value=''});
-// المايك: تطبيق أندرويد أولًا، وبعدين خدمة المتصفح
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$('wipe').onclick=()=>{S={emps:[],rows:[],total:0};resetDraft();$('file').value='';$('cmd').value='';try{localStorage.removeItem('bonusApp2')}catch(e){}render();$('fileMsg').textContent='';$('setup').open=true;say('اتمسح كل حاجة. افتح شيت الموظفين من الأول.')};
+// المايك: تطبيق أندرويد (بيعيد التشغيل لوحده)، أو خدمة المتصفح
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micErr=false;
 const micUi=on=>$('mic').textContent=on?'⏹ وقّف':'🎤 اتكلم';
+const MERR={1:'النت بطيء',2:'مفيش نت',3:'مشكلة في المايك',4:'خدمة الكلام وقفت',5:'خطأ في المايك',8:'المايك مشغول',10:'طلبات كتير',11:'الخدمة فصلت',12:'العربي مش مدعوم هنا',13:'العربي مش متاح دلوقتي'};
 if(window.Android&&Android.startListening){let on=false;
- window.onNativeState=st=>{on=st==='listening';micUi(on);if(on)say('سامعك… اتكلم');else if(st==='idle')say('');
-  if(st==='perm')say('اسمح للمايك لما يطلب الإذن، وبعدين دوس اتكلم تاني.',true);
-  if(st==='unavailable'){say('خدمة الكلام مش متاحة على التليفون. اكتب الأمر بإيدك.',true);$('mic').hidden=true}};
+ window.onNativeState=st=>{on=st==='listening'||st==='retry';micUi(on);
+  if(st==='listening'){micErr=false;say('سامعك… اتكلم')}else if(st==='retry')say('المايك بيعيد التشغيل…');
+  else if(st==='perm')say('اسمح للمايك لما يطلب الإذن، وبعدين دوس اتكلم تاني.',true);
+  else if(st==='unavailable'){say('خدمة الكلام مش متاحة على التليفون.',true);$('mic').hidden=true}
+  else if(st==='idle'&&!micErr)say('')};
  window.onNativeSpeech=(t,fin)=>{if(fin)ingest(t);else say('سامع: '+t)};
- window.onNativeError=c=>say('المايك وقف (كود '+c+'). غالبًا النت ضعيف. اكتب الأمر بإيدك.',true);
+ window.onNativeError=c=>{micErr=true;say('المايك وقف: '+(MERR[c]||'كود '+c)+'. دوس اتكلم تاني.',true)};
  $('mic').onclick=()=>on?Android.stopListening():Android.startListening();
-}else if(!SR){$('mic').hidden=true;say('المتصفح ده مفيهوش مايك. اكتب الأمر في الخانة.')}
-else $('mic').onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.interimResults=true;
- rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)ingest(t);else say('سامع: '+t)}};
- rec.onerror=e=>say('المايك ما اشتغلش هنا ('+e.error+')',true);
- rec.onend=()=>{rec=null;micUi(false)};
- try{rec.start();micUi(true);say('سامعك… اتكلم')}catch(e){rec=null;say('المايك ما فتحش',true)}};
+}else if(!SR){$('mic').hidden=true}
+else $('mic').onclick=()=>{if(rec){const r0=rec;rec=null;r0.stop();micUi(false);return}
+ const r=new SR();r.lang='ar-EG';r.continuous=true;r.interimResults=true;
+ r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)ingest(t);else say('سامع: '+t)}};
+ r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;say('المايك ما اشتغلش هنا ('+e.error+')',true);rec=null;micUi(false)};
+ r.onend=()=>{if(rec===r){try{r.start()}catch(x){rec=null;micUi(false)}}};
+ rec=r;try{r.start();micUi(true);say('سامعك… اتكلم')}catch(x){rec=null;say('المايك ما فتحش',true)}};
 render();if(S.emps.length)$('setup').open=false;
 </script></body></html>
