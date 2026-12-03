@@ -1,0 +1,22 @@
+plugins {
+    id 'com.android.application' version '8.2.2' apply false
+}
+
+android {
+    namespace 'com.example.bonusapp'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.bonusapp"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
