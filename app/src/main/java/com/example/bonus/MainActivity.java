@@ -109,6 +109,7 @@ public class MainActivity extends Activity {
     }
 
     private void destroyRec() {
+        if (!wantListening) mute(false);
         if (rec != null) {
             try { rec.destroy(); } catch (Exception ignored) { }
             rec = null;
@@ -117,6 +118,21 @@ public class MainActivity extends Activity {
 
     private void js(String code) {
         runOnUiThread(() -> web.evaluateJavascript("window." + code, null));
+    }
+
+    private String lastPartial = "";
+    private boolean muted = false;
+
+    private void mute(boolean on) {
+        if (on == muted) return;
+        muted = on;
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            int d = on ? android.media.AudioManager.ADJUST_MUTE : android.media.AudioManager.ADJUST_UNMUTE;
+            int[] st = {android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.STREAM_NOTIFICATION,
+                    android.media.AudioManager.STREAM_SYSTEM};
+            for (int x : st) am.adjustStreamVolume(x, d, 0);
+        } catch (Exception ignored) { }
     }
 
     private void begin() {
@@ -133,8 +149,10 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L);
+        mute(true);
+        lastPartial = "";
         rec.startListening(i);
         js("onNativeState('listening')");
     }
@@ -157,7 +175,10 @@ public class MainActivity extends Activity {
         public void onPartialResults(Bundle b) {
             retries = 0;
             ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-            if (l != null && !l.isEmpty()) js("onNativeSpeech(" + JSONObject.quote(l.get(0)) + ",false)");
+            if (l != null && !l.isEmpty()) {
+                lastPartial = l.get(0);
+                js("onNativeSpeech(" + JSONObject.quote(l.get(0)) + ",false)");
+            }
         }
 
         @Override
@@ -165,12 +186,17 @@ public class MainActivity extends Activity {
             retries = 0;
             ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
             if (l != null && !l.isEmpty()) js("onNativeSpeech(" + JSONObject.quote(l.get(0)) + ",true)");
-            if (wantListening) restart(300);
+            lastPartial = "";
+            if (wantListening) restart(150);
             else js("onNativeState('idle')");
         }
 
         @Override
         public void onError(int e) {
+            if (!lastPartial.isEmpty()) {
+                js("onNativeSpeech(" + JSONObject.quote(lastPartial) + ",true)");
+                lastPartial = "";
+            }
             // 6 صمت، 7 ما فهمش: نكمل الاستماع
             if (e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || e == SpeechRecognizer.ERROR_NO_MATCH) {
                 if (wantListening) restart(300);
@@ -188,11 +214,9 @@ public class MainActivity extends Activity {
                 js("onNativeState('idle')");
                 return;
             }
-            // 12 و 13: اللغة مش متاحة بنفس الكود، نجرب العربي العام
-            if ((e == 12 || e == 13) && lang.equals("ar-EG")) {
-                lang = "ar";
-                if (wantListening) restart(300);
-                return;
+            if (e == 12 || e == 13) {
+                if (lang.equals("ar-EG")) { lang = "ar-SA"; if (wantListening) restart(200); return; }
+                if (lang.equals("ar-SA")) { lang = "ar"; if (wantListening) restart(200); return; }
             }
             // أي خطأ تاني: نعيد المحاولة كذا مرة قبل ما نوقف
             if (wantListening && retries < 5) {
@@ -202,6 +226,7 @@ public class MainActivity extends Activity {
                 return;
             }
             wantListening = false;
+            mute(false);
             js("onNativeError(" + e + ")");
             js("onNativeState('idle')");
         }
@@ -225,6 +250,7 @@ public class MainActivity extends Activity {
         public void stopListening() {
             runOnUiThread(() -> {
                 wantListening = false;
+                mute(false);
                 if (rec != null) rec.stopListening();
                 js("onNativeState('idle')");
             });
