@@ -6,7 +6,6 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
@@ -35,7 +34,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> chooser;
     private SpeechRecognizer rec;
     private boolean wantListening = false;
-    private boolean onDevice = false;
+    private int retries = 0;
+    private String lang = "ar-EG";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -85,7 +85,8 @@ public class MainActivity extends Activity {
         if (req == REQ_MIC) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
                 wantListening = true;
-                begin(true);
+                retries = 0;
+                begin();
             } else {
                 js("onNativeState('perm')");
             }
@@ -93,49 +94,55 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        wantListening = false;
+        destroyRec();
+        js("onNativeState('idle')");
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
         wantListening = false;
-        if (rec != null) rec.destroy();
+        destroyRec();
         super.onDestroy();
+    }
+
+    private void destroyRec() {
+        if (rec != null) {
+            try { rec.destroy(); } catch (Exception ignored) { }
+            rec = null;
+        }
     }
 
     private void js(String code) {
         runOnUiThread(() -> web.evaluateJavascript("window." + code, null));
     }
 
-    private void begin(boolean preferOnDevice) {
-        if (rec != null) {
-            rec.destroy();
-            rec = null;
+    private void begin() {
+        destroyRec();
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            wantListening = false;
+            js("onNativeState('unavailable')");
+            return;
         }
-        if (preferOnDevice && Build.VERSION.SDK_INT >= 31
-                && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
-            rec = SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
-            onDevice = true;
-        } else {
-            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-                wantListening = false;
-                js("onNativeState('unavailable')");
-                return;
-            }
-            rec = SpeechRecognizer.createSpeechRecognizer(this);
-            onDevice = false;
-        }
+        rec = SpeechRecognizer.createSpeechRecognizer(this);
         rec.setRecognitionListener(listener);
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-EG");
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
         rec.startListening(i);
         js("onNativeState('listening')");
     }
 
-    private void restart(boolean device) {
+    private void restart(long ms) {
         web.postDelayed(() -> {
-            if (wantListening) begin(device);
-        }, 300);
+            if (wantListening) begin();
+        }, ms);
     }
 
     private final RecognitionListener listener = new RecognitionListener() {
@@ -148,34 +155,54 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPartialResults(Bundle b) {
+            retries = 0;
             ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
             if (l != null && !l.isEmpty()) js("onNativeSpeech(" + JSONObject.quote(l.get(0)) + ",false)");
         }
 
         @Override
         public void onResults(Bundle b) {
+            retries = 0;
             ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
             if (l != null && !l.isEmpty()) js("onNativeSpeech(" + JSONObject.quote(l.get(0)) + ",true)");
-            if (wantListening) restart(onDevice);
+            if (wantListening) restart(300);
             else js("onNativeState('idle')");
         }
 
         @Override
         public void onError(int e) {
-            // 12 و 13: اللغة غير مثبتة للتعرف على الجهاز، نجرب الخدمة العادية
-            if (onDevice && (e == 12 || e == 13)) {
-                if (wantListening) restart(false);
-                return;
-            }
-            // 6 و 7: صمت أو لم يفهم، نكمل الاستماع
+            // 6 صمت، 7 ما فهمش: نكمل الاستماع
             if (e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || e == SpeechRecognizer.ERROR_NO_MATCH) {
-                if (wantListening) restart(onDevice);
+                if (wantListening) restart(300);
                 else js("onNativeState('idle')");
                 return;
             }
+            // 8 المايك مشغول: نستنى شوية
+            if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
+                if (wantListening) restart(800);
+                return;
+            }
+            if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                wantListening = false;
+                js("onNativeState('perm')");
+                js("onNativeState('idle')");
+                return;
+            }
+            // 12 و 13: اللغة مش متاحة بنفس الكود، نجرب العربي العام
+            if ((e == 12 || e == 13) && lang.equals("ar-EG")) {
+                lang = "ar";
+                if (wantListening) restart(300);
+                return;
+            }
+            // أي خطأ تاني: نعيد المحاولة كذا مرة قبل ما نوقف
+            if (wantListening && retries < 5) {
+                retries++;
+                js("onNativeState('retry')");
+                restart(600L * retries);
+                return;
+            }
             wantListening = false;
-            if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) js("onNativeState('perm')");
-            else js("onNativeError(" + e + ")");
+            js("onNativeError(" + e + ")");
             js("onNativeState('idle')");
         }
     };
@@ -189,7 +216,8 @@ public class MainActivity extends Activity {
                     return;
                 }
                 wantListening = true;
-                begin(true);
+                retries = 0;
+                begin();
             });
         }
 
