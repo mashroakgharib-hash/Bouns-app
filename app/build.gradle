@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.example.bonusapp'
+    namespace 'com.example.bonus'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.example.bonusapp"
+        applicationId "com.example.bonus"
         minSdk 21
         targetSdk 34
         versionCode 1
