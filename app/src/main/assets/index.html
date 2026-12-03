@@ -1,0 +1,183 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كشف المكافآت</title>
+<style>
+:root{--bg:#eef2f1;--card:#fff;--fg:#16231f;--mute:#5d6e68;--line:#c9d6d2;--acc:#0d6b57;--bad:#a8321f;--warn:#fff1c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,Tahoma,sans-serif;padding-bottom:170px}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:8px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+header div{min-width:0}header small{display:block;color:#cfe9e1;font-size:.75rem}
+header b,header input{font:inherit;font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums}
+header input{width:100%;background:transparent;border:0;border-bottom:1px solid #9fd2c4;color:#fff;text-align:center;padding:0;border-radius:0}
+#rem.neg{color:#ffb4a5}
+.wrap{padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}summary{cursor:pointer;font-weight:700}
+.form{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+input,select,textarea,button{font:inherit;color:inherit;min-width:0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px}
+.form input,.form textarea,.form button{width:100%}
+button{cursor:pointer}.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}button:disabled{opacity:.45}
+.box{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:4px;text-align:center;font-size:.85rem}
+th{background:#ddebe6}td.n{text-align:right}td.id{font-size:.75rem;direction:ltr}
+tr.amb td{background:var(--warn)}
+td input,td select{width:100%;padding:5px}td input.amt{min-width:0;padding:4px 2px;text-align:center;font-variant-numeric:tabular-nums}
+td button{padding:0 6px;color:var(--bad);border:0;background:none;display:block;margin:2px auto 0}
+.empty{padding:16px;text-align:center;color:var(--mute)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;gap:6px}.bar>*{flex:1}.bar input{flex:3}
+#msg{min-height:1.4em;font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
+</style></head><body>
+<header><div><small>الإجمالي</small><input id="total" inputmode="numeric" aria-label="الإجمالي" placeholder="0"></div><div><small>المصروف</small><b id="spent">0</b></div><div><small>الفاضل</small><b id="rem">—</b></div></header>
+<div class="wrap">
+<details id="setup" open><summary id="sumEmp">شيت الموظفين</summary><div class="form">
+<small>ملف Excel فيه أعمدة: الاسم، الإدارة، الرقم القومي. أو الزق الأعمدة التلاتة هنا.</small>
+<input type="file" id="file" aria-label="شيت الموظفين"><textarea id="paste" rows="3" aria-label="لزق الأسماء" placeholder="الاسم ‹Tab› الإدارة ‹Tab› الرقم القومي"></textarea>
+<button id="load">حمّل الأسماء الملزوقة</button><div id="fileMsg" role="status"></div>
+<button id="new">ابدأ كشف جديد</button><button id="wipe">امسح كل البيانات من التليفون</button></div></details>
+<div class="box"><table><thead><tr><th>م</th><th>الاسم</th><th>الإدارة</th><th>المبلغ</th><th>الرقم القومي</th></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty">الكشف فاضي. دوس اتكلم وقول: أحمد حسن 1000</div></div>
+</div>
+<footer><div id="msg" role="status"></div>
+<div class="bar"><button id="mic" class="pri">🎤 اتكلم</button><button id="xl" class="pri">نزّل Excel</button></div>
+<div class="bar"><input id="cmd" aria-label="اكتب" placeholder="أو اكتب: أحمد حسن 1000"><button id="go">أضف</button></div></footer>
+<script>
+// ملف xlsx مبسط: ملفات XML جوه zip من غير ضغط
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+function zip(files){const enc=new TextEncoder(),out=[],dir=[];let off=0;
+ const bytes=a=>{const b=[];a.forEach(([v,n])=>{for(let i=0;i<n;i++)b.push((v>>>(8*i))&255)});return new Uint8Array(b)};
+ files.forEach(([name,text])=>{const nm=enc.encode(name),d=enc.encode(text);let c=-1;for(const x of d)c=CRC[(c^x)&255]^(c>>>8);c=(c^-1)>>>0;
+  const meta=[[20,2],[0x800,2],[0,2],[0,2],[33,2],[c,4],[d.length,4],[d.length,4],[nm.length,2],[0,2]];
+  out.push(bytes([[0x04034b50,4],...meta]),nm,d);dir.push(bytes([[0x02014b50,4],[20,2],...meta,[0,2],[0,2],[0,2],[0,4],[off,4]]),nm);off+=30+nm.length+d.length});
+ const size=dir.reduce((a,x)=>a+x.length,0);
+ return new Blob([...out,...dir,bytes([[0x06054b50,4],[0,4],[files.length,2],[files.length,2],[size,4],[off,4],[0,2]])])}
+const esc=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function buildXlsx(list){
+ const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',M=NS+'spreadsheetml/2006/main',R=NS+'officeDocument/2006/relationships',T='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const sum=list.reduce((a,x)=>a+x.amt,0),sheets=[{name:'كشف المكافآت',heads:['م','الاسم','الإدارة','المبلغ','الرقم القومي'],w:[6,32,20,14,22],money:3,rows:list.map((x,i)=>[i+1,x.e.n,x.e.d,x.amt,x.e.id])}];
+ const col=i=>String.fromCharCode(65+i);
+ const cell=(v,ref,st)=>typeof v==='number'?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+ const xml=sh=>{const last=sh.rows.length+1,all=[sh.heads,...sh.rows];
+  let body=all.map((row,y)=>`<row r="${y+1}" ht="26" customHeight="1">`+row.map((v,x)=>cell(v,col(x)+(y+1),y===0?2:x===sh.money?3:1)).join('')+'</row>').join('');
+  const t=last+1,c=col(sh.money);
+  body+=`<row r="${t}" ht="26" customHeight="1">`+sh.heads.map((h,x)=>x===sh.money?`<c r="${c}${t}" s="4"><f>SUM(${c}2:${c}${last})</f><v>${sum}</v></c>`:cell(x===1?'الإجمالي':'',col(x)+t,2)).join('')+'</row>';
+  return `${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${sh.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.7" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/><headerFooter><oddHeader>&amp;C${sh.name}</oddHeader><oddFooter>&amp;C&amp;P / &amp;N</oddFooter></headerFooter></worksheet>`};
+ const xf=(num,font,fill)=>`<xf numFmtId="${num}" fontId="${font}" fillId="${fill}" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`;
+ const styles=`${H}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBE6"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/>${xf(0,0,0)}${xf(0,1,2)}${xf(3,0,0)}${xf(3,1,2)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ const rel=(id,type,target)=>`<Relationship Id="${id}" Type="${R}/${type}" Target="${target}"/>`,rels=x=>`${H}<Relationships xmlns="${NS}package/2006/relationships">${x}</Relationships>`;
+ return zip([['[Content_Types].xml',`${H}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${T}worksheet+xml"/>`).join('')}</Types>`],
+  ['_rels/.rels',rels(rel('rId1','officeDocument','xl/workbook.xml'))],
+  ['xl/workbook.xml',`${H}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s,i)=>`<sheet name="${s.name}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${sheets.map((s,i)=>`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${s.name}'!$1:$1</definedName>`).join('')}</definedNames></workbook>`],
+  ['xl/_rels/workbook.xml.rels',rels(sheets.map((s,i)=>rel('rId'+(i+1),'worksheet',`worksheets/sheet${i+1}.xml`)).join('')+rel('rId9','styles','styles.xml'))],
+  ['xl/styles.xml',styles],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,xml(s)])])}
+
+const $=id=>document.getElementById(id);
+const latin=s=>String(s).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);
+const norm=s=>String(s).replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/عبد /g,'عبد').replace(/\s+/g,' ').trim();
+const fmt=n=>n.toLocaleString('en-US');
+let S={emps:[],rows:[],total:0};
+try{const s=JSON.parse(localStorage.getItem('bonusApp2'));if(s&&s.emps)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem('bonusApp2',JSON.stringify(S))}catch(e){}};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+// قراءة xlsx على الجهاز نفسه
+async function unzip(buf){const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder(),out={};let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+ let p=v.getUint32(e+16,true);for(let n=v.getUint16(e+10,true);n>0;n--){const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),lo=v.getUint32(p+42,true),name=dec.decode(u.slice(p+46,p+46+nl));
+  const start=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u.slice(start,start+size);
+  if(/\.(xml|rels)$/.test(name))out[name]=method===0?dec.decode(raw):await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}return out}
+async function readEmps(buf){const f=await unzip(buf),X=t=>new DOMParser().parseFromString(t,'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+ const text=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+ const shared=f['xl/sharedStrings.xml']?tags(X(f['xl/sharedStrings.xml']),'si').map(text):[];
+ const emps=[],warn=[];
+ for(const name of Object.keys(f).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k))){let cols=null;
+  for(const row of tags(X(f[name]),'row')){const cells={};
+   for(const c of tags(row,'c')){const key=(c.getAttribute('r')||'').replace(/\d/g,''),t=c.getAttribute('t'),val=tags(c,'v')[0]?.textContent??'';
+    cells[key]=(t==='s'?shared[+val]:t==='inlineStr'?text(c):val).trim()}
+   if(!cols){const find=re=>Object.keys(cells).find(k=>re.test(norm(cells[k])));const n=find(/اسم/),d=find(/اداره|قسم/),id=find(/قومي|بطاقه/);if(n&&d&&id)cols={n,d,id};continue}
+   const n=cells[cols.n];if(!n||/^الاجمالي/.test(norm(n)))continue;
+   let id=latin(cells[cols.id]||'').replace(/\s/g,'');if(/^[\d.]+E\+?\d+$/i.test(id))id=String(Number(id));if(!/^\d{14}$/.test(id))warn.push(n);
+   emps.push({n,d:cells[cols.d]||'',id})}}
+ return{emps,warn}}
+
+
+function setEmps(emps,warn){S.emps=emps;S.rows=[];save();render();const m=$('fileMsg');
+ m.textContent=`${emps.length} موظف محمّلين`+(warn.length?` | راجع الرقم القومي (14 رقم) لـ: ${warn.slice(0,4).join('، ')}`:'');m.className=warn.length?'bad':'';
+ if(emps.length)$('setup').open=false}
+$('file').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const m=$('fileMsg');
+ try{const r=await readEmps(await f.arrayBuffer());if(!r.emps.length){m.textContent='ملقتش أعمدة الاسم والإدارة والرقم القومي في الصف الأول.';m.className='bad';return}setEmps(r.emps,r.warn)}
+ catch(e){m.textContent='ما قدرتش أقرا الملف ('+(e&&e.message||e)+'). لازم Excel بصيغة xlsx. أو الزق الأعمدة في الخانة اللي تحت.';m.className='bad'}};
+$('load').onclick=()=>{const emps=[],warn=[];$('paste').value.split('\n').filter(l=>l.trim()).forEach(l=>{const p=l.split(/\t|,|،|;/).map(x=>x.trim());if(p.length<3||/^اسم|^الاسم/.test(norm(p[0])))return;const id=latin(p[2]).replace(/\s/g,'');if(!/^\d{14}$/.test(id))warn.push(p[0]);emps.push({n:p[0],d:p[1],id})});
+ if(!emps.length){$('fileMsg').textContent='ما لقيتش أسماء. كل موظف في سطر: الاسم، الإدارة، الرقم القومي.';$('fileMsg').className='bad';return}setEmps(emps,warn);$('paste').value=''};
+// فهم الكلام: كل اسم وبعده مبلغه
+function parse(text){
+ let t=' '+latin(text).replace(/(\d)[,٬](?=\d{3})/g,'$1')+' ';
+ const units={'تلات':3,'ثلاث':3,'تلاته':3,'ثلاثه':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'تمن':8,'تمان':8,'تمانيه':8,'ثمانيه':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10};
+ t=norm(t).replace(/[،,.؛]/g,' | ').split(' ').join('  ');t=' '+t+' ';
+ t=t.replace(/ (\d+) +(الف|الاف|تلاف)(?= )/g,(m,n)=>' '+n*1000);
+ for(const[w,n]of Object.entries(units))t=t.replace(new RegExp(` ${w} +(الاف|تلاف)(?= )`,'g'),' '+n*1000);
+ t=t.replace(/ الفين(?= )/g,' 2000').replace(/ الف(?= )/g,' 1000').replace(/(\d+)/g,' $1 ');
+ const parts=t.split(/(\d+)/),items=[];let total=null,rest='';
+ const clean=raw=>raw.replace(/\|/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>!/^(و|ادي|وادي|اديله|هدي|اعطي|واعطي|جنيه|وجنيه|مبلغ|ياخد|هياخد)$/.test(w)).join(' ');
+ for(let i=0;i<parts.length;i+=2){const name=clean(parts[i]);
+  if(parts[i+1]===undefined){rest=name;continue}
+  const amt=+parts[i+1];
+  if(/اجمالي|الكلي|التوتال/.test(name))total=amt;else if(name)items.push({q:name,amt})}
+ return{total,items,rest}}
+// البحث: كل كلمات الاسم المنطوق لازم تكون موجودة بنفس الترتيب في اسم الموظف
+function find(q){const w=norm(q).split(' ').filter(Boolean);if(!w.length)return[];const all=[];
+ S.emps.forEach((e,i)=>{const p=norm(e.n).split(' ');let k=0,ok=true;for(const x of w){const j=p.indexOf(x,k);if(j<0){ok=false;break}k=j+1}if(ok)all.push([i,p.length===w.length]);});
+ const ex=all.filter(a=>a[1]).map(a=>a[0]);return ex.length?ex:all.map(a=>a[0])}
+let pending='';
+function ingest(text){if(!S.emps.length){say('ارفع شيت الموظفين الأول',true);$('setup').open=true;return}
+ const r=parse(pending+' '+text);pending=r.rest||'';if(r.total!==null)S.total=r.total;
+ r.items.forEach(x=>{const c=find(x.q);S.rows.push({q:x.q,amt:x.amt,i:c.length===1?c[0]:null})});
+ save();render(r.items.length>0);
+ say(pending?`سمعت "${pending}" وناقص المبلغ`:r.items.length?`اتضاف ${r.items.length}. كمّل…`:r.total!==null?'اتسجل الإجمالي':'ما فهمتش. قول الاسم وبعده المبلغ.',!pending&&!r.items.length&&r.total===null)}
+function el(t,txt,c){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
+function render(scroll){
+ const sumv=S.rows.reduce((a,x)=>a+x.amt,0),rem=S.total-sumv;
+ $('total').value=S.total?fmt(S.total):'';$('spent').textContent=fmt(sumv);$('rem').textContent=S.total?fmt(rem):'—';$('rem').className=rem<0?'neg':'';
+ $('sumEmp').textContent=`شيت الموظفين (${S.emps.length})`;
+ const B=$('body');B.textContent='';$('empty').hidden=S.rows.length>0;
+ const cnt={};S.rows.forEach(x=>{if(x.i!==null)cnt[x.i]=(cnt[x.i]||0)+1});
+ S.rows.forEach((x,k)=>{const tr=el('tr'),e=x.i===null?null:S.emps[x.i];
+  if(!e||cnt[x.i]>1)tr.className='amb';
+  const num=el('td',k+1),b=el('button','✕');b.setAttribute('aria-label','حذف الصف');b.onclick=()=>{S.rows.splice(k,1);save();render()};num.append(b);tr.append(num);
+  const n=el('td',null,'n');
+  if(e)n.textContent=e.n+(cnt[x.i]>1?' (متكرر!)':'');
+  else{const sel=el('select');sel.setAttribute('aria-label','اختار الموظف');const c=find(x.q);sel.add(new Option(`اختار: ${x.q}`,''));
+   [...c,...S.emps.map((_,i)=>i).filter(i=>!c.includes(i))].forEach(i=>sel.add(new Option(`${S.emps[i].n} - ${S.emps[i].d}`,i)));
+   sel.onchange=()=>{x.i=sel.value===''?null:+sel.value;save();render()};n.append(sel)}
+  tr.append(n,el('td',e?e.d:'—'));
+  const a=el('td'),inp=el('input','', 'amt');inp.inputMode='numeric';inp.value=x.amt;inp.setAttribute('aria-label','المبلغ');
+  inp.onchange=()=>{const v=latin(inp.value).replace(/[,\s]/g,'');x.amt=/^\d+$/.test(v)?+v:0;save();render()};a.append(inp);
+  const id=el('td',e?e.id:'—','id');
+  tr.append(a,id);B.append(tr)});
+ const err=!S.rows.length?'الكشف فاضي':S.rows.some(x=>x.i===null)?'اختار الموظف في الصفوف الصفرا':Object.values(cnt).some(c=>c>1)?'فيه موظف متكرر':S.rows.some(x=>x.amt<=0)?'فيه مبلغ ناقص':S.total&&rem<0?`المصروف زاد ${fmt(-rem)} عن الإجمالي`:'';
+ $('xl').disabled=!!err;$('xl').title=err;window._err=err;
+ if(scroll)window.scrollTo(0,document.body.scrollHeight)}
+$('total').onchange=e=>{const v=latin(e.target.value).replace(/[,\s]/g,'');S.total=/^\d+$/.test(v)?+v:0;save();render()};
+$('go').onclick=()=>{if($('cmd').value.trim()){ingest($('cmd').value);$('cmd').value=''}};
+$('cmd').onkeydown=e=>{if(e.key==='Enter')$('go').onclick()};
+$('xl').onclick=()=>{if(window._err){say(window._err,true);return}
+ const blob=buildXlsx(S.rows.map(x=>({e:S.emps[x.i],amt:x.amt})));
+ if(window.Android&&Android.saveFile){const fr=new FileReader();fr.onload=()=>Android.saveFile(fr.result.split(',')[1],'كشف-المكافآت.xlsx');fr.readAsDataURL(blob)}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='كشف-المكافآت.xlsx';document.body.append(a);a.click();a.remove();say('الملف اتنزّل')}};
+function twice(b,fn){const label=b.textContent;b.onclick=()=>{if(b.textContent===label){b.textContent='دوس تاني للتأكيد';return}b.textContent=label;fn();save();render()}}
+twice($('new'),()=>{S.rows=[];S.total=0;pending=''});
+twice($('wipe'),()=>{S={emps:[],rows:[],total:0};pending='';$('file').value=''});
+// المايك: تطبيق أندرويد أولًا، وبعدين خدمة المتصفح
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const micUi=on=>$('mic').textContent=on?'⏹ وقّف':'🎤 اتكلم';
+if(window.Android&&Android.startListening){let on=false;
+ window.onNativeState=st=>{on=st==='listening';micUi(on);if(on)say('سامعك… اتكلم');else if(st==='idle')say('');
+  if(st==='perm')say('اسمح للمايك لما يطلب الإذن، وبعدين دوس اتكلم تاني.',true);
+  if(st==='unavailable'){say('خدمة الكلام مش متاحة على التليفون. اكتب الأمر بإيدك.',true);$('mic').hidden=true}};
+ window.onNativeSpeech=(t,fin)=>{if(fin)ingest(t);else say('سامع: '+t)};
+ window.onNativeError=c=>say('المايك وقف (كود '+c+'). غالبًا النت ضعيف. اكتب الأمر بإيدك.',true);
+ $('mic').onclick=()=>on?Android.stopListening():Android.startListening();
+}else if(!SR){$('mic').hidden=true;say('المتصفح ده مفيهوش مايك. اكتب الأمر في الخانة.')}
+else $('mic').onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.interimResults=true;
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)ingest(t);else say('سامع: '+t)}};
+ rec.onerror=e=>say('المايك ما اشتغلش هنا ('+e.error+')',true);
+ rec.onend=()=>{rec=null;micUi(false)};
+ try{rec.start();micUi(true);say('سامعك… اتكلم')}catch(e){rec=null;say('المايك ما فتحش',true)}};
+render();if(S.emps.length)$('setup').open=false;
+</script></body></html>
