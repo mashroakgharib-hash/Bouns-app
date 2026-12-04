@@ -24,7 +24,7 @@ td button{padding:0 6px;color:var(--bad);border:0;background:none;display:block;
 .empty{padding:16px;text-align:center;color:var(--mute)}
 footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
 .bar{display:flex;gap:6px}.bar>*{flex:1}.bar input{flex:3}
-#msg{min-height:1.4em;font-size:.9rem}.draft{display:flex;gap:6px}.draft input{min-width:0}#dName{flex:3}#dAmt{flex:1.2;text-align:center}#cands{display:flex;flex-direction:column;gap:6px}#cands:empty{display:none}#cands button{text-align:right;background:#fff;border:1.5px solid var(--acc);border-radius:10px;padding:9px 12px;font:inherit;font-size:.92rem;line-height:1.35}#cands button small{display:block}#dInfo{font-size:.8rem;color:var(--mute);min-height:1.3em;overflow-wrap:anywhere}#msg{font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
+#msg{min-height:1.4em;font-size:.9rem}.draft{display:flex;gap:6px}.draft input{min-width:0}#dName{flex:3}#dAmt{flex:1.2;text-align:center}#cands{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}#cands:empty{display:none}#cands button{text-align:right;background:#fff;border:1.5px solid var(--acc);border-radius:10px;padding:9px 12px;font:inherit;font-size:.92rem;line-height:1.35}#cands button small{display:block}#dInfo{font-size:.8rem;color:var(--mute);min-height:1.3em;overflow-wrap:anywhere}#msg{font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
 #cmd{width:100%;font-size:1.1rem;padding:12px}.erow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.erow input{width:100%}.erow button{color:var(--bad);align-self:flex-start}.tools{display:flex;flex-direction:column;gap:8px}#title{font-weight:700;font-size:1.05rem;text-align:center;padding:10px;background:var(--card)}.trow{display:flex;gap:8px}.trow button{flex:1;padding:11px 6px;font-weight:700}
 .aitem{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:#fafcfb}.aitem b{display:block}.aitem .brow{display:flex;gap:6px;margin-top:8px}.aitem .brow button{flex:1;padding:8px 4px;font-size:.88rem}.aitem .brow .del{color:var(--bad)}
 #panel{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:12px 12px 40px}#panel[hidden]{display:none}.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}.pb section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}.pb section b{display:block;margin-bottom:4px}.pb li{margin:4px 0}.pb ul{margin:0;padding-inline-start:20px}
@@ -86,7 +86,7 @@ const AR='٠١٢٣٤٥٦٧٨٩',ar=x=>String(x).replace(/\d/g,d=>AR[d]);
 const fmt=n=>ar(Math.round(n).toLocaleString('en-US')).replace(/,/g,'٬');
 let S={emps:[],rows:[],total:0,learn:{}};
 try{const s=JSON.parse(localStorage.getItem('bonusApp2'));if(s&&s.emps)S=s}catch(e){}
-S.learn=S.learn||{};S.archive=S.archive||[];S.pending=S.pending||[];S.title=S.title||'';S.curId=S.curId||null;
+S.learn=S.learn||{};S.verbs=S.verbs||{};S.archive=S.archive||[];S.pending=S.pending||[];S.title=S.title||'';S.curId=S.curId||null;
 const save=()=>{try{localStorage.setItem('bonusApp2',JSON.stringify(S))}catch(e){}};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 // قراءة ملفات الجداول على الجهاز نفسه: xlsx و xls و html و csv
@@ -219,7 +219,7 @@ function parse(text){
  t=norm(t).replace(/[،,.؛]/g,' | ');
  t=' '+numWords(t).replace(/(\d+)/g,' $1 ')+' ';
  const parts=t.split(/(\d+)/),items=[];let total=null,rest='';
- const clean=raw=>raw.replace(/\|/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>!/^(و|ادي|وادي|اديله|هدي|اعطي|واعطي|جنيه|وجنيه|مبلغ|ياخد|هياخد|ماشي|تمام|اه|ايوه|حط|حطله|له|ليه|لها|خليه|خلي|بقي|كده|طب|يعني|ده|دا|دي|كمان|برضه|برضو|عايز|عاوز|قصدي|جنيها|جنيهات|ياباشا|باشا)$/.test(w)).join(' ');
+ const clean=raw=>raw.replace(/\|/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>!/^(و|ادي|اديلي|اديني|اديلنا|ادينا|وادي|اديله|هدي|اعطي|واعطي|جنيه|وجنيه|مبلغ|ياخد|هياخد|ماشي|تمام|اه|ايوه|حط|حطله|له|ليه|لها|خليه|خلي|بقي|كده|طب|يعني|ده|دا|دي|كمان|برضه|برضو|عايز|عاوز|قصدي|جنيها|جنيهات|ياباشا|باشا)$/.test(w)).join(' ');
  for(let i=0;i<parts.length;i+=2){const name=clean(parts[i]);
   if(parts[i+1]===undefined){rest=name;continue}
   const amt=+parts[i+1];
@@ -289,7 +289,8 @@ function ingest(text){blockedMsg=false;missed=[];
  if(D.i!==null&&D.amt>0&&commit())did=true;
  if(D.q&&D.i===null&&!D.cands&&D.amt>0){missed.push(D.q);resetDraft()}
  if(missed.length){say(`مش موجود في الشيت (اتجاهلت): ${missed.join('، ')}`+(D.cands?' — واختار اللي تحت':''),true);if(!D.cands&&!D.q&&!D.amt)return}
- if(!blockedMsg&&!missed.length&&(D.q||D.amt||D.cands))guide();else if(!did&&!missed.length)say('ما فهمتش. قول الاسم، وبعدين المبلغ، وبعدين ضيف.',true)}
+ if(!blockedMsg&&!missed.length&&(D.q||D.amt||D.cands))guide();else if(!did&&!missed.length&&!suggest(t))say('ما فهمتش. قول الاسم، وبعدين المبلغ، وبعدين ضيف.',true);
+ if(D.q&&D.i===null&&!D.cands&&!D.amt&&!missed.length&&!/\d/.test(t)&&t.split(' ').length<=5)suggest(t)}
 // ===== الأرشيف والأوامر والمؤجل =====
 const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const dstr=d=>`${ar(d.getDate())} ${MON[d.getMonth()]} ${ar(d.getFullYear())}`;
@@ -319,10 +320,12 @@ function renderArch(){const q=norm(latin($('asearch').value)),L=$('alist');L.tex
   o.onclick=()=>loadEntry(en);x.onclick=()=>exportEntry(en);sb.onclick=()=>exportEntry(en,true);
   dl.onclick=()=>{if(dl.textContent!=='حذف'){S.archive=S.archive.filter(a=>a.id!==en.id);if(S.curId===en.id)S.curId=null;save();renderArch();return}dl.textContent='دوس تاني للتأكيد'};
   br.append(o,x,sb,dl);box.append(br);L.append(box)})}
-function archFilter(q){const w=latin(norm(q)).replace(/(^| )(شهر|بتاع|بتاعه|بتاعت|ال|كشف|شيت|الكشف|مكافاه|مكافات|المكافاه|المكافات|بونص|الارشيف)( |$)/g,' ').split(' ').filter(Boolean);
+const AW=new Set('شهر بتاع بتاعه بتاعت ال كشف شيت الكشف مكافاه مكافات المكافاه المكافات بونص الارشيف ارشيف اللي في من اتحفظ اتحفظت اتعمل اتعمد اتسجل المحفوظ المحفوظه القديم القديمه المعتمد المعتمده'.split(' '));
+function archFilter(q){const w=latin(drop(q,AW)).split(' ').filter(Boolean);
  return S.archive.filter(a=>{const d=new Date(a.date),t=latin(norm(a.title+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+(d.getMonth()+1))),tk=t.split(' ');
   return w.every(x=>tk.includes(x)||(x.length>=3&&!/^\d+$/.test(x)&&t.includes(x)))})}
-function openArchive(q){const w=norm(q).replace(/(^| )(شهر|بتاع|بتاعه|ال|كشف|شيت|مكافاه|مكافات|المكافاه|المكافات|بونص)( |$)/g,' ').trim();
+function openArchive(q){const lastW=/(^| )(اخر|الاخير|الاخيره|السابق|السابقه)( |$)/.test(' '+norm(q)+' ');const w=drop(q,new Set([...AW,'اخر','الاخير','الاخيره','السابق','السابقه']));
+ if(lastW&&S.archive.length){loadEntry(S.archive[0]);return}
  if(!w){$('archBox').open=true;renderArch();$('archBox').scrollIntoView();say('الأرشيف مفتوح. اختار الكشف.');return}
  const l=archFilter(q);if(!l.length){say(`مفيش كشف في الأرشيف بالاسم ده: ${q}`,true);return}
  if(l.length===1){loadEntry(l[0]);return}
@@ -348,11 +351,11 @@ function editCmd(rest){const items=parse(rest.replace(/(^| )ل( |$)/g,' ')).item
   if(ix.length===1)set(ix[0]);else choices('أنهي واحد تعدّل؟',ix.slice(0,5).map(k=>({t:rowName(k),fn:()=>set(k)})))});
  return found>0}
 const deptScore=(q,d)=>{const qw=norm(q).split(' ').filter(Boolean),dw=norm(d).split(' ');if(!qw.length)return 9;let s=0;for(const w of qw){let b=9;for(const y of dw){const v=ws(w,y);if(v<b)b=v}if(b>1)return 9;s+=b}return s};
-function bulkDept(rest){const r=parse(rest),x=r.items[0];if(!x||!x.amt){say('قول المبلغ بعد اسم الإدارة: إدارة الأملاك ١٠٠٠',true);return}
+function bulkDept(rest,soft){const r=parse(rest),x=r.items[0];if(!x||!x.amt){if(soft)return false;say('قول المبلغ بعد اسم الإدارة: إدارة الأملاك ١٠٠٠',true);return true}
  const depts=[...new Set(S.emps.map(e=>e.d).filter(Boolean))],sc=depts.map(d=>[d,deptScore(x.q,d)]).filter(z=>z[1]<9);
- if(!sc.length){say(`مفيش إدارة اسمها "${x.q}"`,true);return}
+ if(!sc.length){if(soft)return false;say(`مفيش إدارة اسمها "${x.q}"`,true);return true}
  const best=Math.min(...sc.map(z=>z[1])),pick=sc.filter(z=>z[1]===best).map(z=>z[0]);
- if(pick.length>1)choices('أنهي إدارة؟',pick.slice(0,5).map(d=>({t:d,fn:()=>bulkConfirm(d,x.amt)})));else bulkConfirm(pick[0],x.amt)}
+ if(pick.length>1)choices('أنهي إدارة؟',pick.slice(0,5).map(d=>({t:d,fn:()=>bulkConfirm(d,x.amt)})));else bulkConfirm(pick[0],x.amt);return true}
 function bulkConfirm(dept,amt){const list=S.emps.map((e,i)=>i).filter(i=>norm(S.emps[i].d)===norm(dept)),have=new Set(S.rows.map(z=>z.i)),add=list.filter(i=>!have.has(i)),skip=list.length-add.length,tot=add.length*amt;
  if(!add.length){say('كل موظفين الإدارة دي موجودين في الكشف',true);return}
  if(S.total&&tot>room()){say(`${dept}: ${ar(add.length)} موظف × ${fmt(amt)} = ${fmt(tot)} وده يعدّي الإجمالي (الفاضل ${fmt(room())}).`,true);return}
@@ -368,11 +371,49 @@ function renderPend(){const L=$('plist');L.textContent='';$('sumPend').textConte
 $('pAll').onclick=()=>{let n=0,sk=0;const keep=[];S.pending.forEach(p=>{let i=S.emps.findIndex(e=>sameEmp(p,e));if(i<0){S.emps.push({n:p.n,d:p.d,id:p.id});i=S.emps.length-1}
   if(S.rows.some(x=>x.i===i)||(S.total&&p.amt>room())){keep.push(p);sk++;return}S.rows.push({q:p.n,i,amt:p.amt,fz:false});n++});
  S.pending=keep;save();render(true);renderPend();say(`اتضاف ${ar(n)} من المؤجل`+(sk?` (${ar(sk)} فضلوا: موجودين أو هيعدّوا الإجمالي)`:''))};
+
+// ===== فهم النية بدل الجملة الحرفية =====
+const V={clear:'فضي فضيلي فضيه افضي افضيلي نضف نضفلي صفر',del:'امسح امسحلي الغي الغيلي الغاء شيل شيلي اشيل اقطع احذف احذفلي مسح طير ازل ازيل',
+ edit:'عدل عدلي غير غيرلي بدل بدللي خلي خليه خليها اجعل صحح صلح',open:'افتح افتحلي فتح هات هاتلي وريني ورني روح اعرض اطلع طلعلي',
+ search:'دور دورلي ابحث فتش شوف شوفلي فين مين',approve:'اعتمد اعتمدلي احفظ احفظلي خزن ثبت اعتماد',remember:'افتكر افتكرلي فكرني اجل اجلي اجله'};
+const VMAP={};Object.entries(V).forEach(([a,w])=>w.split(' ').forEach(x=>VMAP[x]=a));
+const FILL=new Set('لي ليا بقي طب يعني لو سمحت ممكن عايز عاوز اعمل اعملي انا يا باشا ياباشا اللي دلوقتي كده بس'.split(' '));
+const ARCHW=/(^| )(ارشيف|الارشيف|المحفوظ|المحفوظه|القديم|القديمه|السابق|السابقه|المعتمد|المعتمده)( |$)/;
+const ALLW=/(^| )(كل|كله|الكل|كلها|الصفوف|الاسامي|الاسماء)( |$)/;
+const NOISE=new Set('كشف شيت الكشف الشيت الصفوف اللي في من ال ده دا كل كله الكل كلها اتحفظ اتحفظت اتعمل اتعمد اتسجل المحفوظ المحفوظه ارشيف الارشيف القديم القديمه السابق السابقه المعتمد المعتمده'.split(' '));
+const drop=(x,set)=>norm(x).split(' ').filter(w=>w&&!set.has(w)).join(' ');
+const clearRows=()=>{S.rows=[];resetDraft();save();render();say('اتفضّى الكشف')};
+function confirmClear(){if(!S.rows.length){say('الكشف فاضي أصلًا');return}choices(`أفضّي الكشف (${ar(S.rows.length)} صف)؟`,[{t:'✔ تمام، فضّيه',c:'pri',fn:clearRows},{t:'إلغاء',fn:()=>say('اتلغى')}],true)}
+function deleteEntry(en){choices(`أمسح من الأرشيف: ${en.title}؟`,[{t:'✔ تمام، امسحه',c:'pri',fn:()=>{S.archive=S.archive.filter(a=>a.id!==en.id);if(S.curId===en.id)S.curId=null;save();renderArch();say('اتمسح من الأرشيف')}},{t:'إلغاء',fn:()=>say('اتلغى')}],true)}
+function archDelete(rest){const w=drop(rest,NOISE),l=w?archFilter(w):S.archive;
+ if(!l.length){say(w?`مفيش كشف في الأرشيف بالاسم ده: ${w}`:'الأرشيف فاضي',true);return}
+ if(l.length===1)deleteEntry(l[0]);else choices('أنهي كشف تمسح من الأرشيف؟',l.slice(0,5).map(en=>({t:`${en.title} — ${dstr(new Date(en.date))}`,fn:()=>deleteEntry(en)})))}
+function doAct(act,rest){rest=(rest||'').trim();const only=drop(rest,NOISE);
+ switch(act){
+  case 'clear':if(ARCHW.test(' '+rest+' '))archDelete(rest);else confirmClear();return true;
+  case 'del':if(ARCHW.test(' '+rest+' ')){archDelete(rest);return true}
+   if(!only){confirmClear();return true}
+   delCmd(rest);return true;
+  case 'edit':return editCmd(rest);
+  case 'open':if(!only||/(^| )(ارشيف|الارشيف|كشف|شيت|الكشف|الشيت)( |$)/.test(' '+norm(rest)+' ')){openArchive(rest);return true}searchCmd(rest);return true;
+  case 'search':if(/^(كشف|شيت|الكشف|الشيت) /.test(rest)){openArchive(rest.replace(/^\S+ /,''));return true}if(!rest){openArchive('');return true}searchCmd(rest);return true;
+  case 'approve':approve();return true;
+  case 'new':newSheet();return true;
+  case 'remember':pendAdd(rest);return true}
+ return false}
+function intentOf(t){const toks=t.split(' ').filter(Boolean);if(!toks.length)return null;
+ if(toks.includes('كشف')&&toks.includes('جديد')||/^(ابدا|ابدأ) من جديد/.test(t))return{act:'new',rest:''};
+ const core=toks.filter(w=>!FILL.has(w)),v=core[0];if(!v)return null;
+ const act=S.verbs[v]||VMAP[v];if(!act)return null;const rs=core.slice(1);if(rs.length>1&&(rs[0]==='علي'||rs[0]==='عن'))rs.shift();return{act,rest:rs.join(' '),verb:v}}
+const ACTN={clear:'فضّي الكشف',del:'امسح صف أو كشف',edit:'عدّل مبلغ',open:'افتح الأرشيف',search:'دوّر',approve:'اعتمد الكشف',new:'كشف جديد'};
+function suggest(t){const core=t.split(' ').filter(w=>w&&!FILL.has(w)),v=core[0];if(!v)return false;
+ choices('مش متأكد قصدك إيه. دوس على اللي تقصده (وهفتكرها):',[...Object.entries(ACTN).map(([a,n])=>({t:n,fn:()=>{S.verbs[v]=a;save();resetDraft();doAct(a,core.slice(1).join(' '))}})),{t:'ده اسم موظف مش أمر',fn:()=>{resetDraft()}}]);return true}
 function command(t){let m;
  if(ACT){if(ACT.confirm&&/^(تمام|ماشي|اه|ايوه|اكد|نفذ|نعم|ضيف)( |$)/.test(t)){const fn=ACT.opts[0].fn;ACT=null;drawDraft();fn();return true}
   if(/^(لا|لأ|الغي|الغاء|بلاش|وقف)( |$)/.test(t)){ACT=null;drawDraft();say('اتلغى');return true}
   ACT=null;drawDraft()}
  t=t.replace(/^((?:طب|يعني|بقي|يلا|اسمع|لو سمحت|ممكن|عايز|عاوز|اعمل لي|اعملي|اعمل) )+/,'');
+ {const h=intentOf(t);if(h&&doAct(h.act,h.rest))return true}
  if(/^(كشف جديد|ابدا كشف جديد|كشف تاني|افضي|فضي|افضي الكشف|فضي الكشف)$/.test(t)){newSheet();return true}
  if(/^(اعتمد|اعتماد|اعتمد الكشف|احفظ|احفظ الكشف|خزن الكشف)$/.test(t)){approve();return true}
  if(/^(تراجع|الغي|الغاء|الغي ده|الغي اخر واحد|الغي اخر صف|امسح اخر واحد|امسح اخر صف|شيل اخر واحد)$/.test(t)){if(D.q||D.cands||D.amt){resetDraft();say('اتلغى')}else $('undo').click();return true}
@@ -382,6 +423,7 @@ function command(t){let m;
  if(m=t.match(/^(?:الغي|امسح|احذف|شيل|مسح)(?: ?لي| ?ليا)? (.+)$/)){delCmd(m[1]);return true}
  if(m=t.match(/^(?:عدل|غير|بدل)(?: ?لي| ?ليا)? (.+)$/)){if(editCmd(m[1]))return true}
  if(m=t.match(/^(?:(?:ادي|اديلي|اديني|اديهم|اديلهم|اعطي|ضيف|حط|كل|موظفي|موظفين) )*(?:ال)?(?:اداره|قسم) (.+)$/)){bulkDept(m[1]);return true}
+ {const r0=parse(t);if(r0.items.length===1&&r0.items[0].amt>0&&r0.items[0].q&&!find(r0.items[0].q).length&&learned(r0.items[0].q)<0&&bulkDept(t,true))return true}
  return false}
 $('appr').onclick=approve;$('newS').onclick=newSheet;$('asearch').oninput=renderArch;$('archBox').addEventListener('toggle',()=>{if($('archBox').open)renderArch()});
 $('title').onchange=()=>{S.title=$('title').value.trim();save()};
@@ -447,7 +489,7 @@ $('eadd').onclick=()=>{const n=$('en').value.trim(),d=$('ed').value.trim(),id=id
  if(!n){say('اكتب اسم الموظف',true);return}if(id&&S.emps.some(e=>e.id===id)){say('الرقم القومي ده موجود قبل كده',true);return}
  S.emps.push({n,d,id});$('en').value=$('ed').value=$('ei').value='';save();render();renderEmps();say(`اتضاف الموظف ${n}`+(/^\d{14}$/.test(id)?'':' (راجع الرقم القومي، لازم 14 رقم)'))};
 function twice(b,fn){const label=b.textContent;b.onclick=()=>{if(b.textContent===label){b.textContent='دوس تاني للتأكيد';return}b.textContent=label;fn();save();render()}}
-$('wipe').onclick=()=>{S={emps:[],rows:[],total:0,learn:S.learn||{},archive:S.archive||[],pending:S.pending||[],title:'',curId:null};resetDraft();$('file').value='';$('cmd').value='';try{localStorage.removeItem('bonusApp2')}catch(e){}render();$('fileMsg').textContent='';$('setup').open=true;say('اتمسح كل حاجة. افتح شيت الموظفين من الأول.')};
+$('wipe').onclick=()=>{S={emps:[],rows:[],total:0,learn:S.learn||{},verbs:S.verbs||{},archive:S.archive||[],pending:S.pending||[],title:'',curId:null};resetDraft();$('file').value='';$('cmd').value='';try{localStorage.removeItem('bonusApp2')}catch(e){}render();$('fileMsg').textContent='';$('setup').open=true;say('اتمسح كل حاجة. افتح شيت الموظفين من الأول.')};
 // المايك: تطبيق أندرويد (بيعيد التشغيل لوحده)، أو خدمة المتصفح
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micErr=false;
 const micUi=on=>$('mic').textContent=on?'⏹ وقّف':'🎤 اتكلم';
