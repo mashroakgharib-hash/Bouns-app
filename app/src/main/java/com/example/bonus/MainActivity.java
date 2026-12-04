@@ -259,17 +259,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void saveFile(String base64, String name) {
             try {
-                byte[] data = Base64.decode(base64, Base64.DEFAULT);
-                ContentValues v = new ContentValues();
-                v.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                v.put(MediaStore.Downloads.MIME_TYPE,
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                if (uri == null) throw new Exception("no uri");
-                try (OutputStream o = getContentResolver().openOutputStream(uri)) {
-                    o.write(data);
-                }
+                store(Base64.decode(base64, Base64.DEFAULT), name);
                 runOnUiThread(() -> Toast.makeText(MainActivity.this,
                         "الملف اتحفظ في التنزيلات (Downloads)", Toast.LENGTH_LONG).show());
             } catch (Exception ex) {
@@ -277,5 +267,39 @@ public class MainActivity extends Activity {
                         "ما قدرتش أحفظ الملف", Toast.LENGTH_LONG).show());
             }
         }
+
+        @JavascriptInterface
+        public void shareFile(String base64, String name) {
+            try {
+                final Uri uri = store(Base64.decode(base64, Base64.DEFAULT), name);
+                runOnUiThread(() -> {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType(MIME);
+                    i.putExtra(Intent.EXTRA_STREAM, uri);
+                    i.setClipData(android.content.ClipData.newRawUri("", uri));
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(i, "مشاركة الكشف"));
+                });
+            } catch (Exception ex) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "ما قدرتش أشارك الملف", Toast.LENGTH_LONG).show());
+            }
+        }
+    }
+
+    private static final String MIME =
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+    private Uri store(byte[] data, String name) throws Exception {
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+        v.put(MediaStore.Downloads.MIME_TYPE, MIME);
+        v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+        if (uri == null) throw new Exception("no uri");
+        try (OutputStream o = getContentResolver().openOutputStream(uri)) {
+            o.write(data);
+        }
+        return uri;
     }
 }
