@@ -24,23 +24,31 @@ td button{padding:0 6px;color:var(--bad);border:0;background:none;display:block;
 .empty{padding:16px;text-align:center;color:var(--mute)}
 footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
 .bar{display:flex;gap:6px}.bar>*{flex:1}.bar input{flex:3}
-#msg{min-height:1.4em;font-size:.9rem}.draft{display:flex;gap:6px}.draft input{min-width:0}#dName{flex:3}#dAmt{flex:1.2;text-align:center}#cands{display:flex;flex-direction:column;gap:6px}#cands:empty{display:none}#cands button{text-align:right;background:#fff;border:1.5px solid var(--pri,#0f6b55);border-radius:10px;padding:9px 12px;font:inherit;font-size:.92rem;line-height:1.35}#cands button small{display:block}#dInfo{font-size:.8rem;color:var(--mute);min-height:1.3em;overflow-wrap:anywhere}#msg{font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
-#cmd{width:100%;font-size:1.1rem;padding:12px}.erow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.erow input{width:100%}.erow button{color:var(--bad);align-self:flex-start}</style></head><body>
+#msg{min-height:1.4em;font-size:.9rem}.draft{display:flex;gap:6px}.draft input{min-width:0}#dName{flex:3}#dAmt{flex:1.2;text-align:center}#cands{display:flex;flex-direction:column;gap:6px}#cands:empty{display:none}#cands button{text-align:right;background:#fff;border:1.5px solid var(--acc);border-radius:10px;padding:9px 12px;font:inherit;font-size:.92rem;line-height:1.35}#cands button small{display:block}#dInfo{font-size:.8rem;color:var(--mute);min-height:1.3em;overflow-wrap:anywhere}#msg{font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
+#cmd{width:100%;font-size:1.1rem;padding:12px}.erow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.erow input{width:100%}.erow button{color:var(--bad);align-self:flex-start}.tools{display:flex;flex-direction:column;gap:8px}#title{font-weight:700;font-size:1.05rem;text-align:center;padding:10px;background:var(--card)}.trow{display:flex;gap:8px}.trow button{flex:1;padding:11px 6px;font-weight:700}
+.aitem{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:#fafcfb}.aitem b{display:block}.aitem .brow{display:flex;gap:6px;margin-top:8px}.aitem .brow button{flex:1;padding:8px 4px;font-size:.88rem}.aitem .brow .del{color:var(--bad)}
+#panel{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:12px 12px 40px}#panel[hidden]{display:none}.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}.pb section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}.pb section b{display:block;margin-bottom:4px}.pb li{margin:4px 0}.pb ul{margin:0;padding-inline-start:20px}
+#epager{display:flex;gap:6px;align-items:center}#epager input{flex:1;padding:0}#elist{max-height:55vh;overflow:auto}#cands button.pri{background:var(--acc);color:#fff}
+</style></head><body>
 <header><div><small>الإجمالي</small><input id="total" inputmode="numeric" aria-label="الإجمالي" placeholder="٠"></div><div><small>المصروف</small><b id="spent">٠</b></div><div><small>الفاضل</small><b id="rem">—</b></div></header>
 <div class="wrap">
+<div class="tools"><input id="title" aria-label="اسم الكشف" placeholder="اسم الكشف"><div class="trow"><button id="appr" class="pri">✔ اعتماد وحفظ في الأرشيف</button><button id="newS">＋ كشف جديد</button></div></div>
 
 <details id="setup" open><summary id="sumEmp">فتح ملف</summary><div class="form">
 <small>اختار أي ملف Excel: شيت الموظفين (الاسم، الإدارة، الرقم القومي)، أو كشف نزّلته من البرنامج قبل كده (فيه المبلغ). البرنامج بيعرف نوعه لوحده.</small>
 <input type="file" id="file" aria-label="شيت الموظفين"><div id="fileMsg" role="status"></div>
 <button id="wipe">امسح كل حاجة وابدأ من الأول</button></div></details>
-<details id="empsBox"><summary id="sumEmps">الموظفين</summary><div class="form"><input id="esearch" aria-label="بحث" placeholder="ابحث بالاسم أو الإدارة أو الرقم"><small id="ecount"></small><div id="elist"></div>
+<details id="empsBox"><summary id="sumEmps">الموظفين</summary><div class="form"><input id="esearch" aria-label="بحث" placeholder="ابحث بالاسم أو الإدارة أو الرقم"><small id="ecount"></small><div id="epager"><button id="ePrev" type="button">▲</button><input type="range" id="eRange" min="0" max="0" value="0" aria-label="مسطرة الموظفين"><button id="eNext" type="button">▼</button></div><div id="elist"></div>
 <small>إضافة موظف جديد:</small><input id="en" aria-label="الاسم" placeholder="الاسم"><input id="ed" aria-label="الإدارة" placeholder="الإدارة"><input id="ei" aria-label="الرقم القومي" inputmode="numeric" placeholder="الرقم القومي"><button id="eadd">أضف الموظف</button>
 <button id="exEmps" class="pri">نزّل شيت الموظفين Excel</button></div></details>
+<details id="archBox"><summary id="sumArch">الأرشيف</summary><div class="form"><input id="asearch" aria-label="بحث في الأرشيف" placeholder="ابحث في الأرشيف: الاسم أو الشهر"><div id="alist"></div></div></details>
+<details id="pendBox"><summary id="sumPend">المؤجل</summary><div class="form"><small>قول: «افتكر محمود أحمد ١٠٠٠» وهيتسجل هنا لحد ما تعمل كشف جديد.</small><div id="plist"></div><button id="pAll" class="pri">ضيف كل المؤجل في الكشف</button></div></details>
 <div class="box"><table><thead><tr><th>م</th><th>الاسم</th><th>الإدارة</th><th>المبلغ</th><th>الرقم القومي</th></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty">الكشف فاضي. دوس اتكلم وقول: أحمد حسن ١٠٠٠</div></div>
 </div>
 <footer><div id="msg" role="status">دوس 🎤 اتكلم (أو مايك الكيبورد) وقول: أحمد محمد حسن ١٠٠٠</div><div id="dInfo"></div><div id="cands"></div>
 <input id="cmd" aria-label="الاسم والمبلغ" placeholder="قول: أحمد محمد حسن ١٠٠٠" autocomplete="off" enterkeyhint="done">
 <div class="bar"><button id="mic" class="pri">🎤 اتكلم</button><button id="undo">تراجع</button><button id="xl" class="pri">Excel</button></div></footer>
+<div id="panel" hidden></div>
 <script>
 // ملف xlsx مبسط: ملفات XML جوه zip من غير ضغط
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
@@ -78,7 +86,7 @@ const AR='٠١٢٣٤٥٦٧٨٩',ar=x=>String(x).replace(/\d/g,d=>AR[d]);
 const fmt=n=>ar(Math.round(n).toLocaleString('en-US')).replace(/,/g,'٬');
 let S={emps:[],rows:[],total:0,learn:{}};
 try{const s=JSON.parse(localStorage.getItem('bonusApp2'));if(s&&s.emps)S=s}catch(e){}
-S.learn=S.learn||{};
+S.learn=S.learn||{};S.archive=S.archive||[];S.pending=S.pending||[];S.title=S.title||'';S.curId=S.curId||null;
 const save=()=>{try{localStorage.setItem('bonusApp2',JSON.stringify(S))}catch(e){}};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 // قراءة ملفات الجداول على الجهاز نفسه: xlsx و xls و html و csv
@@ -211,7 +219,7 @@ function parse(text){
  t=norm(t).replace(/[،,.؛]/g,' | ');
  t=' '+numWords(t).replace(/(\d+)/g,' $1 ')+' ';
  const parts=t.split(/(\d+)/),items=[];let total=null,rest='';
- const clean=raw=>raw.replace(/\|/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>!/^(و|ادي|وادي|اديله|هدي|اعطي|واعطي|جنيه|وجنيه|مبلغ|ياخد|هياخد|ماشي|تمام|اه|ايوه|حط|حطله|له|ليه|لها|خليه|خلي|بقي|كده)$/.test(w)).join(' ');
+ const clean=raw=>raw.replace(/\|/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>!/^(و|ادي|وادي|اديله|هدي|اعطي|واعطي|جنيه|وجنيه|مبلغ|ياخد|هياخد|ماشي|تمام|اه|ايوه|حط|حطله|له|ليه|لها|خليه|خلي|بقي|كده|طب|يعني|ده|دا|دي|كمان|برضه|برضو|عايز|عاوز|قصدي|جنيها|جنيهات|ياباشا|باشا)$/.test(w)).join(' ');
  for(let i=0;i<parts.length;i+=2){const name=clean(parts[i]);
   if(parts[i+1]===undefined){rest=name;continue}
   const amt=+parts[i+1];
@@ -233,13 +241,14 @@ function find(q){const w=norm(q).split(' ').filter(Boolean),none=[];none.tier=0;
  for(const ord of[true,false]){const r=run(ord);if(!r.length)continue;const best=Math.min(...r.map(x=>x[1])),sel=r.filter(x=>x[1]===best),ex=sel.filter(x=>x[2]);
   const out=(ex.length?ex:sel).map(x=>x[0]);out.tier=best>0||!ord?1:0;return out}
  return none}
-let D={q:'',i:null,amt:0,cands:null,fz:false};
+let D={q:'',i:null,amt:0,cands:null,fz:false},ACT=null,missed=[];
 const ek=e=>e.id||e.n,lk=q=>norm(q).replace(/[0-9٠-٩]+/g,' ').replace(/\s+/g,' ').trim();
 const learnPick=(q,i)=>{const k=lk(q);if(k&&S.emps[i]){S.learn[k]=ek(S.emps[i]);save()}};
 const learned=q=>{const v=S.learn[lk(q)];return v===undefined?-1:S.emps.findIndex(e=>ek(e)===v)};
 function choose(k){const i=D.cands&&D.cands[k];if(i===undefined)return;learnPick(D.q,i);D.i=i;D.cands=null;D.fz=false;drawDraft();if(D.amt>0)commit();else{guide()}}
 const CMD='ضيف|ضيفه|ضيفها|اضف|اضافه|اضيف|سجل|سجله';
 function drawDraft(){const e=D.i===null?null:S.emps[D.i],cb=$('cands');cb.textContent='';
+ if(ACT&&!D.cands){$('dInfo').textContent=ACT.msg;ACT.opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;if(o.c)b.className=o.c;b.onclick=()=>{const fn=o.fn;ACT=null;drawDraft();fn()};cb.append(b)});return}
  if(D.cands&&e===null)D.cands.forEach((i,k)=>{const b=document.createElement('button'),x=S.emps[i];b.type='button';b.append(ar(k+1)+') '+x.n);const sm=document.createElement('small');sm.textContent=[x.d,x.id?'…'+ar(x.id.slice(-4)):''].filter(Boolean).join(' · ');b.append(sm);b.onclick=()=>choose(k);cb.append(b)});
  $('dInfo').textContent=e?`${e.n} — ${e.d}${D.amt?' — '+fmt(D.amt):''}`:D.cands?'دوس على الشخص الصح:':D.q?'مش موجود في الشيت':D.amt?'المبلغ '+fmt(D.amt):''}
 const resetDraft=()=>{D={q:'',i:null,amt:0,cands:null,fz:false};drawDraft()};
@@ -262,7 +271,7 @@ function fill(seg){
  const same=/(^| )(نفس المبلغ|نفس الفلوس|نفسه|زيه|زي اللي قبله|زي اللي فات)(?= |$)/g;let useLast=false,sg=norm(seg);
  if(same.test(sg)){useLast=true;sg=sg.replace(same,' ')}
  const r=parse(sg);if(r.total!==null){S.total=r.total;save();render()}
- const park=()=>{if(D.q&&D.i===null&&D.amt>0){if(D.amt>room()){blockedMsg=true;say(`"${D.q}" ما اتسجلش: المبلغ هيعدّي الإجمالي (الفاضل ${fmt(room())})`,true);resetDraft();return}S.rows.push({q:D.q,i:null,amt:D.amt,fz:false});resetDraft();save();render(true)}};
+ const park=()=>{if(D.q&&D.i===null&&D.amt>0){if(!D.cands){missed.push(D.q);resetDraft();return}if(D.amt>room()){blockedMsg=true;say(`"${D.q}" ما اتسجلش: المبلغ هيعدّي الإجمالي (الفاضل ${fmt(room())})`,true);resetDraft();return}S.rows.push({q:D.q,i:null,amt:D.amt,fz:false});resetDraft();save();render(true)}};
  r.items.forEach(x=>{
   if(!x.q&&D.i===null&&!D.q&&lastCommit&&lastCommit.amt===x.amt&&Date.now()-lastCommit.t<6000)return;
   if(x.q){park();setName(x.q)}
@@ -270,17 +279,115 @@ function fill(seg){
   if(D.i!==null&&D.amt>0)commit()});
  if(r.rest){park();if(!(D.cands&&tryChoose(norm(r.rest))!==null))setName(r.rest);drawDraft()}
  if(useLast&&lastCommit&&D.i!==null&&!D.amt){D.amt=lastCommit.amt;commit()}}
-function ingest(text){if(!S.emps.length){say('ارفع شيت الموظفين الأول',true);$('setup').open=true;return}
- blockedMsg=false;
+function ingest(text){blockedMsg=false;missed=[];
  let t=norm(latin(text));if(!t)return;
+ if(command(t))return;
+ if(!S.emps.length){say('ارفع شيت الموظفين الأول',true);$('setup').open=true;return}
  if(D.cands){const rest=tryChoose(t);if(rest!==null){t=norm(rest);drawDraft()}}
  const parts=(' '+t+' ').split(new RegExp(` (${CMD})(?= )`));let did=false;
  parts.forEach((p,k)=>{if(k%2===0){if(p.trim()){fill(p);did=true}}else{if(commit())did=true;else did=true}});
  if(D.i!==null&&D.amt>0&&commit())did=true;
- if(!blockedMsg&&(D.q||D.amt||D.cands))guide();else if(!did)say('ما فهمتش. قول الاسم، وبعدين المبلغ، وبعدين ضيف.',true)}
+ if(D.q&&D.i===null&&!D.cands&&D.amt>0){missed.push(D.q);resetDraft()}
+ if(missed.length){say(`مش موجود في الشيت (اتجاهلت): ${missed.join('، ')}`+(D.cands?' — واختار اللي تحت':''),true);if(!D.cands&&!D.q&&!D.amt)return}
+ if(!blockedMsg&&!missed.length&&(D.q||D.amt||D.cands))guide();else if(!did&&!missed.length)say('ما فهمتش. قول الاسم، وبعدين المبلغ، وبعدين ضيف.',true)}
+// ===== الأرشيف والأوامر والمؤجل =====
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const dstr=d=>`${ar(d.getDate())} ${MON[d.getMonth()]} ${ar(d.getFullYear())}`;
+const defTitle=()=>{const d=new Date();return `كشف مكافآت ${MON[d.getMonth()]} ${ar(d.getFullYear())}`};
+const safeName=x=>String(x||'كشف').replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim()||'كشف';
+const snapRows=()=>S.rows.map(x=>{const e=x.i===null?null:S.emps[x.i];return e?{n:e.n,d:e.d,id:e.id,amt:x.amt}:{n:x.q,d:'',id:'',amt:x.amt,u:1}});
+function archiveSave(){const now=new Date(),id=S.curId||Date.now(),k=S.archive.findIndex(a=>a.id===id),
+ en={id,title:S.title||defTitle(),date:k>=0?S.archive[k].date:now.toISOString(),upd:now.toISOString(),total:S.total,rows:snapRows(),sum:S.rows.reduce((a,x)=>a+x.amt,0)};
+ if(k>=0)S.archive[k]=en;else S.archive.unshift(en);S.curId=id;save();return en}
+const stash=()=>{if(!S.rows.length)return false;archiveSave();return true};
+function approve(){if(!S.rows.length){say('الكشف فاضي',true);return}
+ if(S.rows.some(x=>x.i===null)){say('اختار الموظف في الصفوف الصفرا الأول',true);return}
+ const en=archiveSave();render();renderArch();say(`اتعتمد واتحفظ في الأرشيف: ${en.title}. تقدر تعدّل وتعتمد تاني.`)}
+function newSheet(){const had=stash();S.rows=[];S.total=0;S.curId=null;S.title='';resetDraft();ACT=null;save();render();renderArch();
+ say((had?'اتحفظ الكشف القديم في الأرشيف. ':'')+'كشف جديد فاضي.'+(S.pending.length?` عندك ${ar(S.pending.length)} في المؤجل.`:''))}
+function loadEntry(en){stash();en=S.archive.find(a=>a.id===en.id)||en;S.rows=[];
+ en.rows.forEach(r=>{let i=-1;if(!r.u){i=S.emps.findIndex(e=>r.id&&e.id===r.id);if(i<0)i=S.emps.findIndex(e=>norm(e.n)===norm(r.n));if(i<0){S.emps.push({n:r.n,d:r.d,id:r.id});i=S.emps.length-1}}
+  S.rows.push({q:r.n,i:i<0?null:i,amt:r.amt,fz:false})});
+ S.total=en.total||0;S.title=en.title;S.curId=en.id;resetDraft();save();render();renderArch();$('archBox').open=false;$('panel').hidden=true;say(`اتفتح: ${en.title}. عدّل وبعدين اعتمد.`)}
+function exportEntry(en){saveBlob(buildXlsx(en.rows.map(r=>({e:{n:r.n,d:r.d,id:r.id},amt:r.amt}))),safeName(en.title)+'.xlsx')}
+function renderArch(){const q=norm(latin($('asearch').value)),L=$('alist');L.textContent='';
+ const list=q?archFilter(q):S.archive;$('sumArch').textContent=`الأرشيف (${ar(S.archive.length)})`;
+ if(!list.length){L.append(el('small',S.archive.length?'مفيش نتيجة':'لسه مفيش كشوف معتمدة. دوس «اعتماد» بعد ما تخلص الكشف.'));return}
+ list.forEach(en=>{const d=new Date(en.upd||en.date),box=el('div',null,'aitem');
+  box.append(el('b',en.title),el('small',`${dstr(new Date(en.date))} · ${ar(en.rows.length)} موظف · ${fmt(en.sum)}`+(en.id===S.curId?' · (المفتوح دلوقتي)':'')));
+  const br=el('div',null,'brow'),o=el('button','فتح وتعديل'),x=el('button','Excel'),dl=el('button','حذف','del');
+  o.onclick=()=>loadEntry(en);x.onclick=()=>exportEntry(en);
+  dl.onclick=()=>{if(dl.textContent!=='حذف'){S.archive=S.archive.filter(a=>a.id!==en.id);if(S.curId===en.id)S.curId=null;save();renderArch();return}dl.textContent='دوس تاني للتأكيد'};
+  br.append(o,x,dl);box.append(br);L.append(box)})}
+function archFilter(q){const w=latin(norm(q)).replace(/(^| )(شهر|بتاع|بتاعه|بتاعت|ال|كشف|شيت|الكشف)( |$)/g,' ').split(' ').filter(Boolean);
+ return S.archive.filter(a=>{const d=new Date(a.date),t=latin(norm(a.title+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+(d.getMonth()+1))),tk=t.split(' ');
+  return w.every(x=>tk.includes(x)||(x.length>=3&&!/^\d+$/.test(x)&&t.includes(x)))})}
+function openArchive(q){const w=norm(q).replace(/(^| )(شهر|بتاع|بتاعه|ال|كشف|شيت)( |$)/g,' ').trim();
+ if(!w){$('archBox').open=true;renderArch();$('archBox').scrollIntoView();say('الأرشيف مفتوح. اختار الكشف.');return}
+ const l=archFilter(q);if(!l.length){say(`مفيش كشف في الأرشيف بالاسم ده: ${q}`,true);return}
+ if(l.length===1){loadEntry(l[0]);return}
+ choices(`لقيت ${ar(l.length)} كشوف، اختار:`,l.slice(0,5).map(en=>({t:`${en.title} — ${dstr(new Date(en.date))}`,fn:()=>loadEntry(en)})))}
+function choices(msg,opts,confirm){ACT={msg,opts,confirm:!!confirm};drawDraft()}
+function panel(title,build){const p=$('panel');p.textContent='';const h=el('div',null,'ph'),x=el('button','✕ إغلاق');x.onclick=()=>p.hidden=true;h.append(el('b',title),x);p.append(h);const b=el('div',null,'pb');build(b);p.append(b);p.hidden=false}
+const sameEmp=(r,e)=>(r.id&&e.id&&r.id===e.id)||norm(r.n)===norm(e.n);
+function searchCmd(q){const c=find(q).slice(0,8);
+ if(!c.length){say(`ما لقيتش "${q}" في الشيت`,true);return}
+ panel(`نتيجة البحث: ${q}`,b=>c.forEach(i=>{const e=S.emps[i],sec=el('section'),ul=el('ul');sec.append(el('b',e.n),el('small',[e.d,e.id?ar(e.id):''].filter(Boolean).join(' · ')));
+  S.rows.forEach(x=>{if(x.i===i)ul.append(el('li',`في الكشف الحالي: ${fmt(x.amt)}`))});
+  S.archive.forEach(a=>a.rows.forEach(r=>{if(sameEmp(r,e))ul.append(el('li',`${a.title} (${dstr(new Date(a.date))}): ${fmt(r.amt)}`))}));
+  S.pending.forEach(p=>{if(sameEmp(p,e))ul.append(el('li',`مؤجل: ${fmt(p.amt)}`))});
+  if(!ul.children.length)ul.append(el('li','لسه ما خدش حاجة في أي كشف'));sec.append(ul);b.append(sec)}))}
+const rowIdx=q=>{const c=new Set(find(q)),nq=norm(q);return S.rows.map((x,k)=>k).filter(k=>S.rows[k].i!==null?c.has(S.rows[k].i):norm(S.rows[k].q).includes(nq))};
+const rowName=k=>{const x=S.rows[k],e=x.i===null?null:S.emps[x.i];return `${e?e.n:x.q} — ${fmt(x.amt)}`};
+function delCmd(q){const ix=rowIdx(q);if(!ix.length){say(`مفيش في الكشف حد اسمه "${q}"`,true);return}
+ const del=k=>{const nm=rowName(k);S.rows.splice(k,1);save();render();say(`اتمسح: ${nm}`)};
+ if(ix.length===1)del(ix[0]);else choices('أنهي واحد تمسح؟',ix.slice(0,5).map(k=>({t:rowName(k),fn:()=>del(k)})))}
+function editCmd(rest){const items=parse(rest).items.filter(x=>x.q&&x.amt>0);if(!items.length)return false;let found=0;
+ items.forEach(x=>{const ix=rowIdx(x.q);if(!ix.length)return;found++;
+  const set=k=>{const old=S.rows[k].amt;if(S.total&&spentNow()-old+x.amt>S.total){say(`المبلغ ده هيعدّي الإجمالي. أقصى مبلغ ${fmt(S.total-spentNow()+old)}.`,true);return}S.rows[k].amt=x.amt;save();render();say(`اتعدّل: ${rowName(k)}`)};
+  if(ix.length===1)set(ix[0]);else choices('أنهي واحد تعدّل؟',ix.slice(0,5).map(k=>({t:rowName(k),fn:()=>set(k)})))});
+ return found>0}
+const deptScore=(q,d)=>{const qw=norm(q).split(' ').filter(Boolean),dw=norm(d).split(' ');if(!qw.length)return 9;let s=0;for(const w of qw){let b=9;for(const y of dw){const v=ws(w,y);if(v<b)b=v}if(b>1)return 9;s+=b}return s};
+function bulkDept(rest){const r=parse(rest),x=r.items[0];if(!x||!x.amt){say('قول المبلغ بعد اسم الإدارة: إدارة الأملاك ١٠٠٠',true);return}
+ const depts=[...new Set(S.emps.map(e=>e.d).filter(Boolean))],sc=depts.map(d=>[d,deptScore(x.q,d)]).filter(z=>z[1]<9);
+ if(!sc.length){say(`مفيش إدارة اسمها "${x.q}"`,true);return}
+ const best=Math.min(...sc.map(z=>z[1])),pick=sc.filter(z=>z[1]===best).map(z=>z[0]);
+ if(pick.length>1)choices('أنهي إدارة؟',pick.slice(0,5).map(d=>({t:d,fn:()=>bulkConfirm(d,x.amt)})));else bulkConfirm(pick[0],x.amt)}
+function bulkConfirm(dept,amt){const list=S.emps.map((e,i)=>i).filter(i=>norm(S.emps[i].d)===norm(dept)),have=new Set(S.rows.map(z=>z.i)),add=list.filter(i=>!have.has(i)),skip=list.length-add.length,tot=add.length*amt;
+ if(!add.length){say('كل موظفين الإدارة دي موجودين في الكشف',true);return}
+ if(S.total&&tot>room()){say(`${dept}: ${ar(add.length)} موظف × ${fmt(amt)} = ${fmt(tot)} وده يعدّي الإجمالي (الفاضل ${fmt(room())}).`,true);return}
+ choices(`${dept}: ${ar(add.length)} موظف × ${fmt(amt)} = ${fmt(tot)}`+(skip?` (${ar(skip)} موجودين قبل كده)`:''),[{t:'✔ تمام، ضيفهم',c:'pri',fn:()=>{add.forEach(i=>S.rows.push({q:S.emps[i].n,i,amt,fz:false}));save();render(true);say(`اتضاف ${ar(add.length)} موظف من ${dept}`)}},{t:'إلغاء',fn:()=>say('اتلغى')}],true)}
+function pendAdd(rest){const r=parse(rest);if(!r.items.length||r.items.some(x=>!x.amt)){say('قول الاسم والمبلغ: افتكر محمود أحمد ١٠٠٠',true);return}
+ const ok=[],bad=[];r.items.forEach(x=>{let i=learned(x.q);if(i<0){const c=find(x.q);if(c.length===1)i=c[0];else{bad.push(x.q+(c.length>1?' (أكتر من واحد، قول الاسم أكتر)':''));return}}
+  const e=S.emps[i];S.pending.push({n:e.n,d:e.d,id:e.id,amt:x.amt,date:new Date().toISOString()});ok.push(e.n)});
+ save();renderPend();say((ok.length?`اتسجل في المؤجل: ${ok.join('، ')}. `:'')+(bad.length?`مش واضح: ${bad.join('، ')}`:''),!ok.length)}
+function renderPend(){const L=$('plist');L.textContent='';$('sumPend').textContent=`المؤجل (${ar(S.pending.length)})`;$('pAll').hidden=!S.pending.length;
+ if(!S.pending.length){L.append(el('small','مفيش حاجة مؤجلة'));return}
+ S.pending.forEach((p,k)=>{const b=el('div',null,'aitem');b.append(el('b',p.n),el('small',`${p.d||''} · ${fmt(p.amt)} · ${dstr(new Date(p.date))}`));
+  const br=el('div',null,'brow'),dl=el('button','حذف','del');dl.onclick=()=>{S.pending.splice(k,1);save();renderPend()};br.append(dl);b.append(br);L.append(b)})}
+$('pAll').onclick=()=>{let n=0,sk=0;const keep=[];S.pending.forEach(p=>{let i=S.emps.findIndex(e=>sameEmp(p,e));if(i<0){S.emps.push({n:p.n,d:p.d,id:p.id});i=S.emps.length-1}
+  if(S.rows.some(x=>x.i===i)||(S.total&&p.amt>room())){keep.push(p);sk++;return}S.rows.push({q:p.n,i,amt:p.amt,fz:false});n++});
+ S.pending=keep;save();render(true);renderPend();say(`اتضاف ${ar(n)} من المؤجل`+(sk?` (${ar(sk)} فضلوا: موجودين أو هيعدّوا الإجمالي)`:''))};
+function command(t){let m;
+ if(ACT){if(ACT.confirm&&/^(تمام|ماشي|اه|ايوه|اكد|نفذ|نعم|ضيف)( |$)/.test(t)){const fn=ACT.opts[0].fn;ACT=null;drawDraft();fn();return true}
+  if(/^(لا|لأ|الغي|الغاء|بلاش|وقف)( |$)/.test(t)){ACT=null;drawDraft();say('اتلغى');return true}
+  ACT=null;drawDraft()}
+ t=t.replace(/^(طب |يعني |بقي |يلا |اسمع )+/,'');
+ if(/^(كشف جديد|ابدا كشف جديد|كشف تاني|افضي|فضي|افضي الكشف|فضي الكشف)$/.test(t)){newSheet();return true}
+ if(/^(اعتمد|اعتماد|اعتمد الكشف|احفظ|احفظ الكشف|خزن الكشف)$/.test(t)){approve();return true}
+ if(/^(تراجع|الغي|الغاء|الغي ده|الغي اخر واحد|الغي اخر صف|امسح اخر واحد|امسح اخر صف|شيل اخر واحد)$/.test(t)){if(D.q||D.cands||D.amt){resetDraft();say('اتلغى')}else $('undo').click();return true}
+ if(m=t.match(/^(?:افتح|هات|فتح|وريني|ورني)(?: لي| ليا)? (?:كشف|شيت|الكشف|الشيت|الارشيف)(?: (.*))?$/)){openArchive(m[1]||'');return true}
+ if(m=t.match(/^(?:دور|ابحث|فتش|شوف|بحث)(?: لي| ليا)?(?: علي| عن)? (.+)$/)){const q=m[1];if(/^(كشف|شيت|الكشف|الشيت) /.test(q)){openArchive(q.replace(/^\S+ /,''));return true}searchCmd(q);return true}
+ if(m=t.match(/^(?:افتكر|فكرني|اجل|اجله|مؤجل) (.+)$/)){pendAdd(m[1]);return true}
+ if(m=t.match(/^(?:الغي|امسح|احذف|شيل|مسح) (.+)$/)){delCmd(m[1]);return true}
+ if(m=t.match(/^(?:عدل|غير|بدل) (.+)$/)){if(editCmd(m[1]))return true}
+ if(m=t.match(/^(?:(?:ادي|اديهم|اديلهم|اعطي|ضيف|حط|كل|موظفي|موظفين) )*(?:ال)?(?:اداره|قسم) (.+)$/)){bulkDept(m[1]);return true}
+ return false}
+$('appr').onclick=approve;$('newS').onclick=newSheet;$('asearch').oninput=renderArch;$('archBox').addEventListener('toggle',()=>{if($('archBox').open)renderArch()});
+$('title').onchange=()=>{S.title=$('title').value.trim();save()};
 let tm=null;
 function run(keep){clearTimeout(tm);const v=$('cmd').value;if(!v.trim())return;$('cmd').value='';ingest(v);if(keep===true)$('cmd').focus()}
-$('cmd').addEventListener('input',()=>{clearTimeout(tm);const t=norm(latin($('cmd').value));tm=setTimeout(()=>run(true),/(\d|الف|الالف|الاف|الفين|تلاف|ميه|ميتين|ميتين|خمسميه|نص|نفسه|المبلغ)\s*$/.test(t)?450:1100)});
+$('cmd').addEventListener('input',()=>{clearTimeout(tm);const t=norm(latin($('cmd').value));tm=setTimeout(()=>run(true),/(\d|الف|الالف|الاف|الفين|تلاف|ميه|ميتين|ميتين|خمسميه|نص|نفسه|المبلغ)\s*$/.test(t)?300:800)});
 $('cmd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run(true)}});
 $('cmd').addEventListener('blur',run);
 $('undo').onclick=()=>{if(S.rows.length){S.rows.pop();save();render();say('اتمسح آخر صف')}};
@@ -288,7 +395,7 @@ function el(t,txt,c){const e=document.createElement(t);if(txt!=null)e.textConten
 function render(scroll){
  const sumv=S.rows.reduce((a,x)=>a+x.amt,0),rem=S.total-sumv;
  $('total').value=S.total?fmt(S.total):'';$('spent').textContent=fmt(sumv);$('rem').textContent=S.total?fmt(rem):'—';$('rem').className=rem<0?'neg':'';
- $('sumEmp').textContent='فتح ملف';$('sumEmps').textContent=`الموظفين (${ar(S.emps.length)}) · عرض وتعديل`;
+ $('sumEmp').textContent='فتح ملف';if(document.activeElement!==$('title'))$('title').value=S.title||defTitle();$('sumArch').textContent=`الأرشيف (${ar(S.archive.length)})`;$('sumPend').textContent=`المؤجل (${ar(S.pending.length)})`;$('sumEmps').textContent=`الموظفين (${ar(S.emps.length)}) · عرض وتعديل`;
  const B=$('body');B.textContent='';$('empty').hidden=S.rows.length>0;
  const cnt={};S.rows.forEach(x=>{if(x.i!==null)cnt[x.i]=(cnt[x.i]||0)+1});
  S.rows.forEach((x,k)=>{const tr=el('tr'),e=x.i===null?null:S.emps[x.i];
@@ -311,26 +418,31 @@ $('total').onchange=e=>{const v=latin(e.target.value).replace(/[,٬،\s]/g,''),n
 function saveBlob(blob,name){
  if(window.Android&&Android.saveFile){const fr=new FileReader();fr.onload=()=>Android.saveFile(fr.result.split(',')[1],name);fr.readAsDataURL(blob)}
  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();say('الملف اتنزّل')}}
-$('xl').onclick=()=>{if(window._err){say(window._err,true);return}saveBlob(buildXlsx(S.rows.map(x=>({e:S.emps[x.i],amt:x.amt}))),'كشف-المكافآت.xlsx')};
+$('xl').onclick=()=>{if(window._err){say(window._err,true);return}saveBlob(buildXlsx(S.rows.map(x=>({e:S.emps[x.i],amt:x.amt}))),safeName(S.title||defTitle())+'.xlsx')};
 $('exEmps').onclick=()=>{if(!S.emps.length){say('مفيش موظفين',true);return}
  saveBlob(buildXlsx([],{name:'الموظفين',heads:['م','الاسم','الإدارة','الرقم القومي'],w:[6,32,20,22],money:-1,rows:S.emps.map((e,i)=>[ar(i+1),e.n,e.d,ar(e.id)])}),'شيت-الموظفين.xlsx')};
 // عرض الموظفين وتعديلهم
+let epos=0,elen=0;const PG=15;
 function renderEmps(){const q=norm($('esearch').value),L=$('elist');L.textContent='';
  let idx=S.emps.map((e,i)=>i);if(q){const w=q.split(' ');idx=idx.filter(i=>{const t=norm(S.emps[i].n+' '+S.emps[i].d+' '+S.emps[i].id);return w.every(x=>t.includes(x))})}
- $('ecount').textContent=`${ar(idx.length)} موظف`+(idx.length>40?' (معروض أول ٤٠، اكتب في البحث)':'');
- idx.slice(0,40).forEach(i=>{const e=S.emps[i],box=el('div',null,'erow');
+ const n=idx.length;elen=n;if(epos>n-PG)epos=Math.max(0,n-PG);
+ $('ecount').textContent=`${ar(n)} موظف`+(n>PG?` · معروض من ${ar(epos+1)} إلى ${ar(Math.min(n,epos+PG))}`:'');
+ $('epager').hidden=n<=PG;const rg=$('eRange');rg.max=Math.max(0,n-PG);rg.value=epos;
+ idx.slice(epos,epos+PG).forEach(i=>{const e=S.emps[i],box=el('div',null,'erow');
   const mk=(key,ph)=>{const inp=el('input');inp.value=key==='id'?ar(e[key]):e[key];inp.placeholder=ph;inp.setAttribute('aria-label',ph);
    inp.onchange=()=>{let v=inp.value.trim();if(key==='id')v=idStr(v);e[key]=v;inv(e);save();render()};return inp};
   const del=el('button','حذف الموظف');del.onclick=()=>{if(S.rows.some(x=>x.i===i)){say('الموظف ده في الكشف. امسح صفه الأول.',true);return}
    S.emps.splice(i,1);S.rows.forEach(x=>{if(x.i!==null&&x.i>i)x.i--});resetDraft();save();render();renderEmps()};
   box.append(mk('n','الاسم'),mk('d','الإدارة'),mk('id','الرقم القومي'),del);L.append(box)})}
+$('eRange').oninput=()=>{epos=+$('eRange').value;renderEmps()};
+$('ePrev').onclick=()=>{epos=Math.max(0,epos-PG);renderEmps()};$('eNext').onclick=()=>{epos=Math.min(Math.max(0,elen-PG),epos+PG);renderEmps()};
 $('empsBox').addEventListener('toggle',()=>{if($('empsBox').open)renderEmps()});
-$('esearch').oninput=renderEmps;
+$('esearch').oninput=()=>{epos=0;renderEmps()};
 $('eadd').onclick=()=>{const n=$('en').value.trim(),d=$('ed').value.trim(),id=idStr($('ei').value);
  if(!n){say('اكتب اسم الموظف',true);return}if(id&&S.emps.some(e=>e.id===id)){say('الرقم القومي ده موجود قبل كده',true);return}
  S.emps.push({n,d,id});$('en').value=$('ed').value=$('ei').value='';save();render();renderEmps();say(`اتضاف الموظف ${n}`+(/^\d{14}$/.test(id)?'':' (راجع الرقم القومي، لازم 14 رقم)'))};
 function twice(b,fn){const label=b.textContent;b.onclick=()=>{if(b.textContent===label){b.textContent='دوس تاني للتأكيد';return}b.textContent=label;fn();save();render()}}
-$('wipe').onclick=()=>{S={emps:[],rows:[],total:0,learn:S.learn||{}};resetDraft();$('file').value='';$('cmd').value='';try{localStorage.removeItem('bonusApp2')}catch(e){}render();$('fileMsg').textContent='';$('setup').open=true;say('اتمسح كل حاجة. افتح شيت الموظفين من الأول.')};
+$('wipe').onclick=()=>{S={emps:[],rows:[],total:0,learn:S.learn||{},archive:S.archive||[],pending:S.pending||[],title:'',curId:null};resetDraft();$('file').value='';$('cmd').value='';try{localStorage.removeItem('bonusApp2')}catch(e){}render();$('fileMsg').textContent='';$('setup').open=true;say('اتمسح كل حاجة. افتح شيت الموظفين من الأول.')};
 // المايك: تطبيق أندرويد (بيعيد التشغيل لوحده)، أو خدمة المتصفح
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micErr=false;
 const micUi=on=>$('mic').textContent=on?'⏹ وقّف':'🎤 اتكلم';
@@ -351,5 +463,5 @@ else $('mic').onclick=()=>{if(rec){const r0=rec;rec=null;r0.stop();micUi(false);
  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;say('المايك ما اشتغلش هنا ('+e.error+')',true);rec=null;micUi(false)};
  r.onend=()=>{if(rec===r){try{r.start()}catch(x){rec=null;micUi(false)}}};
  rec=r;try{r.start();micUi(true);say('سامعك… اتكلم')}catch(x){rec=null;say('المايك ما فتحش',true)}};
-render();if(S.emps.length)$('setup').open=false;
+render();renderArch();renderPend();if(S.emps.length)$('setup').open=false;
 </script></body></html>
