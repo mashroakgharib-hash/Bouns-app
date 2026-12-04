@@ -47,7 +47,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:
 </div>
 <footer><div id="msg" role="status">دوس 🎤 اتكلم (أو مايك الكيبورد) وقول: أحمد محمد حسن ١٠٠٠</div><div id="dInfo"></div><div id="cands"></div>
 <input id="cmd" aria-label="الاسم والمبلغ" placeholder="قول: أحمد محمد حسن ١٠٠٠" autocomplete="off" enterkeyhint="done">
-<div class="bar"><button id="mic" class="pri">🎤 اتكلم</button><button id="undo">تراجع</button><button id="xl" class="pri">Excel</button></div></footer>
+<div class="bar"><button id="mic" class="pri">🎤 اتكلم</button><button id="undo">تراجع</button><button id="xl" class="pri">Excel</button><button id="sh" class="pri">📤 مشاركة</button></div></footer>
 <div id="panel" hidden></div>
 <script>
 // ملف xlsx مبسط: ملفات XML جوه zip من غير ضغط
@@ -309,16 +309,16 @@ function loadEntry(en){stash();en=S.archive.find(a=>a.id===en.id)||en;S.rows=[];
  en.rows.forEach(r=>{let i=-1;if(!r.u){i=S.emps.findIndex(e=>r.id&&e.id===r.id);if(i<0)i=S.emps.findIndex(e=>norm(e.n)===norm(r.n));if(i<0){S.emps.push({n:r.n,d:r.d,id:r.id});i=S.emps.length-1}}
   S.rows.push({q:r.n,i:i<0?null:i,amt:r.amt,fz:false})});
  S.total=en.total||0;S.title=en.title;S.curId=en.id;resetDraft();save();render();renderArch();$('archBox').open=false;$('panel').hidden=true;say(`اتفتح: ${en.title}. عدّل وبعدين اعتمد.`)}
-function exportEntry(en){saveBlob(buildXlsx(en.rows.map(r=>({e:{n:r.n,d:r.d,id:r.id},amt:r.amt}))),safeName(en.title)+'.xlsx')}
+function exportEntry(en,share){(share?shareBlob:saveBlob)(buildXlsx(en.rows.map(r=>({e:{n:r.n,d:r.d,id:r.id},amt:r.amt}))),safeName(en.title)+'.xlsx')}
 function renderArch(){const q=norm(latin($('asearch').value)),L=$('alist');L.textContent='';
  const list=q?archFilter(q):S.archive;$('sumArch').textContent=`الأرشيف (${ar(S.archive.length)})`;
  if(!list.length){L.append(el('small',S.archive.length?'مفيش نتيجة':'لسه مفيش كشوف معتمدة. دوس «اعتماد» بعد ما تخلص الكشف.'));return}
  list.forEach(en=>{const d=new Date(en.upd||en.date),box=el('div',null,'aitem');
   box.append(el('b',en.title),el('small',`${dstr(new Date(en.date))} · ${ar(en.rows.length)} موظف · ${fmt(en.sum)}`+(en.id===S.curId?' · (المفتوح دلوقتي)':'')));
-  const br=el('div',null,'brow'),o=el('button','فتح وتعديل'),x=el('button','Excel'),dl=el('button','حذف','del');
-  o.onclick=()=>loadEntry(en);x.onclick=()=>exportEntry(en);
+  const br=el('div',null,'brow'),o=el('button','فتح وتعديل'),x=el('button','Excel'),sb=el('button','مشاركة'),dl=el('button','حذف','del');
+  o.onclick=()=>loadEntry(en);x.onclick=()=>exportEntry(en);sb.onclick=()=>exportEntry(en,true);
   dl.onclick=()=>{if(dl.textContent!=='حذف'){S.archive=S.archive.filter(a=>a.id!==en.id);if(S.curId===en.id)S.curId=null;save();renderArch();return}dl.textContent='دوس تاني للتأكيد'};
-  br.append(o,x,dl);box.append(br);L.append(box)})}
+  br.append(o,x,sb,dl);box.append(br);L.append(box)})}
 function archFilter(q){const w=latin(norm(q)).replace(/(^| )(شهر|بتاع|بتاعه|بتاعت|ال|كشف|شيت|الكشف)( |$)/g,' ').split(' ').filter(Boolean);
  return S.archive.filter(a=>{const d=new Date(a.date),t=latin(norm(a.title+' '+MON[d.getMonth()]+' '+d.getFullYear()+' '+(d.getMonth()+1))),tk=t.split(' ');
   return w.every(x=>tk.includes(x)||(x.length>=3&&!/^\d+$/.test(x)&&t.includes(x)))})}
@@ -412,13 +412,18 @@ function render(scroll){
   const id=el('td',e?ar(e.id):'—','id');
   tr.append(a,id);B.append(tr)});
  const err=!S.rows.length?'الكشف فاضي':S.rows.some(x=>x.i===null)?'اختار الموظف في الصفوف الصفرا':Object.values(cnt).some(c=>c>1)?'فيه موظف متكرر':S.rows.some(x=>x.amt<=0)?'فيه مبلغ ناقص':S.total&&rem<0?`المصروف زاد ${fmt(-rem)} عن الإجمالي`:'';
- $('xl').disabled=!!err;$('xl').title=err;window._err=err;
+ $('xl').disabled=$('sh').disabled=!!err;$('xl').title=err;window._err=err;
  if(scroll)window.scrollTo(0,document.body.scrollHeight)}
 $('total').onchange=e=>{const v=latin(e.target.value).replace(/[,٬،\s]/g,''),nv=/^\d+$/.test(v)?+v:0;if(nv>0&&nv<spentNow()){say(`الإجمالي أقل من المصروف (${fmt(spentNow())}). امسح صفوف الأول.`,true);render();return}S.total=nv;save();render()};
+function shareBlob(blob,name){
+ if(window.Android&&Android.shareFile){const fr=new FileReader();fr.onload=()=>Android.shareFile(fr.result.split(',')[1],name);fr.readAsDataURL(blob);return}
+ try{const file=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}}catch(e){}
+ saveBlob(blob,name)}
 function saveBlob(blob,name){
  if(window.Android&&Android.saveFile){const fr=new FileReader();fr.onload=()=>Android.saveFile(fr.result.split(',')[1],name);fr.readAsDataURL(blob)}
  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();say('الملف اتنزّل')}}
 $('xl').onclick=()=>{if(window._err){say(window._err,true);return}saveBlob(buildXlsx(S.rows.map(x=>({e:S.emps[x.i],amt:x.amt}))),safeName(S.title||defTitle())+'.xlsx')};
+$('sh').onclick=()=>{if(window._err){say(window._err,true);return}shareBlob(buildXlsx(S.rows.map(x=>({e:S.emps[x.i],amt:x.amt}))),safeName(S.title||defTitle())+'.xlsx')};
 $('exEmps').onclick=()=>{if(!S.emps.length){say('مفيش موظفين',true);return}
  saveBlob(buildXlsx([],{name:'الموظفين',heads:['م','الاسم','الإدارة','الرقم القومي'],w:[6,32,20,22],money:-1,rows:S.emps.map((e,i)=>[ar(i+1),e.n,e.d,ar(e.id)])}),'شيت-الموظفين.xlsx')};
 // عرض الموظفين وتعديلهم
