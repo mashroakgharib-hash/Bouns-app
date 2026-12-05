@@ -25,7 +25,8 @@ td button{padding:0 6px;color:var(--bad);border:0;background:none;display:block;
 footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
 .bar{display:flex;gap:6px}.bar>*{flex:1}.bar input{flex:3}
 #msg{min-height:1.4em;font-size:.9rem}.draft{display:flex;gap:6px}.draft input{min-width:0}#dName{flex:3}#dAmt{flex:1.2;text-align:center}#cands{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}#cands:empty{display:none}#cands button{text-align:right;background:#fff;border:1.5px solid var(--acc);border-radius:10px;padding:9px 12px;font:inherit;font-size:.92rem;line-height:1.35}#cands button small{display:block}#dInfo{font-size:.8rem;color:var(--mute);min-height:1.3em;overflow-wrap:anywhere}#msg{font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
-#cmd{width:100%;font-size:1.1rem;padding:12px}.erow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.erow input{width:100%}.erow button{color:var(--bad);align-self:flex-start}.tools{display:flex;flex-direction:column;gap:8px}#title{font-weight:700;font-size:1.05rem;text-align:center;padding:10px;background:var(--card)}.trow{display:flex;gap:8px}.trow button{flex:1;padding:11px 6px;font-weight:700}
+#cmd{width:100%;font-size:1.1rem;padding:12px}.erow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.erow input{width:100%}.erow button{color:var(--bad);align-self:flex-start}.crow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.crow button{color:var(--bad);align-self:flex-start}#cands input{padding:10px;font-size:1rem}
+.tools{display:flex;flex-direction:column;gap:8px}#title{font-weight:700;font-size:1.05rem;text-align:center;padding:10px;background:var(--card)}.trow{display:flex;gap:8px}.trow button{flex:1;padding:11px 6px;font-weight:700}
 .aitem{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:#fafcfb}.aitem b{display:block}.aitem .brow{display:flex;gap:6px;margin-top:8px}.aitem .brow button{flex:1;padding:8px 4px;font-size:.88rem}.aitem .brow .del{color:var(--bad)}
 #panel{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:12px 12px 40px}#panel[hidden]{display:none}.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}.pb section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}.pb section b{display:block;margin-bottom:4px}.pb li{margin:4px 0}.pb ul{margin:0;padding-inline-start:20px}
 #epager{display:flex;gap:6px;align-items:center}#epager input{flex:1;padding:0}#elist{max-height:55vh;overflow:auto}#cands button.pri{background:var(--acc);color:#fff}
@@ -43,6 +44,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:
 <button id="exEmps" class="pri">نزّل شيت الموظفين Excel</button></div></details>
 <details id="archBox"><summary id="sumArch">الأرشيف</summary><div class="form"><input id="asearch" aria-label="بحث في الأرشيف" placeholder="ابحث في الأرشيف: الاسم أو الشهر"><div id="alist"></div></div></details>
 <details id="pendBox"><summary id="sumPend">المؤجل</summary><div class="form"><small>قول: «افتكر محمود أحمد ١٠٠٠» وهيتسجل هنا لحد ما تعمل كشف جديد.</small><div id="plist"></div><button id="pAll" class="pri">ضيف كل المؤجل في الكشف</button></div></details>
+<details id="cmdBox"><summary id="sumCmd">أوامري</summary><div class="form"><small>الجمل اللي علّمتها له. عدّل أي جملة أو امسحها، أو ضيف جملة جديدة بإيدك.</small><div id="clist"></div><input id="cp" aria-label="جملة جديدة" placeholder="جملة جديدة، مثلًا: امسح الإيرادات"><select id="ca" aria-label="الأمر"></select><button id="cadd" class="pri">أضف الأمر</button></div></details>
 <div class="box"><table><thead><tr><th>م</th><th>الاسم</th><th>الإدارة</th><th>المبلغ</th><th>الرقم القومي</th></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty">الكشف فاضي. دوس اتكلم وقول: أحمد حسن ١٠٠٠</div></div>
 </div>
 <footer><div id="msg" role="status">دوس 🎤 اتكلم (أو مايك الكيبورد) وقول: أحمد محمد حسن ١٠٠٠</div><div id="dInfo"></div><div id="cands"></div>
@@ -86,7 +88,7 @@ const AR='٠١٢٣٤٥٦٧٨٩',ar=x=>String(x).replace(/\d/g,d=>AR[d]);
 const fmt=n=>ar(Math.round(n).toLocaleString('en-US')).replace(/,/g,'٬');
 let S={emps:[],rows:[],total:0,learn:{}};
 try{const s=JSON.parse(localStorage.getItem('bonusApp2'));if(s&&s.emps)S=s}catch(e){}
-S.learn=S.learn||{};S.verbs=S.verbs||{};S.archive=S.archive||[];S.pending=S.pending||[];S.title=S.title||'';S.curId=S.curId||null;
+S.learn=S.learn||{};S.verbs=S.verbs||{};S.cmds=S.cmds||[];S.archive=S.archive||[];S.pending=S.pending||[];S.title=S.title||'';S.curId=S.curId||null;
 const save=()=>{try{localStorage.setItem('bonusApp2',JSON.stringify(S))}catch(e){}};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 // قراءة ملفات الجداول على الجهاز نفسه: xlsx و xls و html و csv
@@ -248,7 +250,8 @@ const learned=q=>{const v=S.learn[lk(q)];return v===undefined?-1:S.emps.findInde
 function choose(k){const i=D.cands&&D.cands[k];if(i===undefined)return;learnPick(D.q,i);D.i=i;D.cands=null;D.fz=false;drawDraft();if(D.amt>0)commit();else{guide()}}
 const CMD='ضيف|ضيفه|ضيفها|اضف|اضافه|اضيف|سجل|سجله';
 function drawDraft(){const e=D.i===null?null:S.emps[D.i],cb=$('cands');cb.textContent='';
- if(ACT&&!D.cands){$('dInfo').textContent=ACT.msg;ACT.opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;if(o.c)b.className=o.c;b.onclick=()=>{const fn=o.fn;ACT=null;drawDraft();fn()};cb.append(b)});return}
+ if(ACT&&!D.cands){$('dInfo').textContent=ACT.msg;let inp=null;if(ACT.edit!==undefined){inp=document.createElement('input');inp.value=ACT.edit;inp.setAttribute('aria-label','الجملة');cb.append(inp)}
+ ACT.opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;if(o.c)b.className=o.c;b.onclick=()=>{const fn=o.fn,v=inp?inp.value:undefined;ACT=null;drawDraft();fn(v)};cb.append(b)});return}
  if(D.cands&&e===null)D.cands.forEach((i,k)=>{const b=document.createElement('button'),x=S.emps[i];b.type='button';b.append(ar(k+1)+') '+x.n);const sm=document.createElement('small');sm.textContent=[x.d,x.id?'…'+ar(x.id.slice(-4)):''].filter(Boolean).join(' · ');b.append(sm);b.onclick=()=>choose(k);cb.append(b)});
  $('dInfo').textContent=e?`${e.n} — ${e.d}${D.amt?' — '+fmt(D.amt):''}`:D.cands?'دوس على الشخص الصح:':D.q?'مش موجود في الشيت':D.amt?'المبلغ '+fmt(D.amt):''}
 const resetDraft=()=>{D={q:'',i:null,amt:0,cands:null,fz:false};drawDraft()};
@@ -395,24 +398,43 @@ function doAct(act,rest){rest=(rest||'').trim();const only=drop(rest,NOISE);
    if(!only){confirmClear();return true}
    delCmd(rest);return true;
   case 'edit':return editCmd(rest);
-  case 'open':if(!only||/(^| )(ارشيف|الارشيف|كشف|شيت|الكشف|الشيت)( |$)/.test(' '+norm(rest)+' ')){openArchive(rest);return true}searchCmd(rest);return true;
+  case 'open':if(/(^| )(موظفين|الموظفين)( |$)/.test(' '+norm(rest)+' ')){doAct('file','');return true}if(!only||/(^| )(ارشيف|الارشيف|كشف|شيت|الكشف|الشيت)( |$)/.test(' '+norm(rest)+' ')){openArchive(rest);return true}searchCmd(rest);return true;
   case 'search':if(/^(كشف|شيت|الكشف|الشيت) /.test(rest)){openArchive(rest.replace(/^\S+ /,''));return true}if(!rest){openArchive('');return true}searchCmd(rest);return true;
   case 'approve':approve();return true;
   case 'new':newSheet();return true;
-  case 'remember':pendAdd(rest);return true}
+  case 'remember':pendAdd(rest);return true;
+  case 'file':$('setup').open=true;$('setup').scrollIntoView();say('دوس على «اختار ملف» واختار ملف الموظفين');return true;
+  case 'emps':$('empsBox').open=true;renderEmps();$('empsBox').scrollIntoView();return true;
+  case 'pend':$('pendBox').open=true;renderPend();$('pendBox').scrollIntoView();return true;
+  case 'export':$('xl').click();return true;
+  case 'share':$('sh').click();return true;
+  case 'undo':$('undo').click();return true}
  return false}
 function intentOf(t){const toks=t.split(' ').filter(Boolean);if(!toks.length)return null;
  if(toks.includes('كشف')&&toks.includes('جديد')||/^(ابدا|ابدأ) من جديد/.test(t))return{act:'new',rest:''};
  const core=toks.filter(w=>!FILL.has(w)),v=core[0];if(!v)return null;
  const act=S.verbs[v]||VMAP[v];if(!act)return null;const rs=core.slice(1);if(rs.length>1&&(rs[0]==='علي'||rs[0]==='عن'))rs.shift();return{act,rest:rs.join(' '),verb:v}}
-const ACTN={clear:'فضّي الكشف',del:'امسح صف أو كشف',edit:'عدّل مبلغ',open:'افتح الأرشيف',search:'دوّر',approve:'اعتمد الكشف',new:'كشف جديد'};
-function suggest(t){const core=t.split(' ').filter(w=>w&&!FILL.has(w)),v=core[0];if(!v)return false;
- choices('مش متأكد قصدك إيه. دوس على اللي تقصده (وهفتكرها):',[...Object.entries(ACTN).map(([a,n])=>({t:n,fn:()=>{S.verbs[v]=a;save();resetDraft();doAct(a,core.slice(1).join(' '))}})),{t:'ده اسم موظف مش أمر',fn:()=>{resetDraft()}}]);return true}
+const ACTN={clear:'فضّي الكشف',del:'امسح صف أو كشف',edit:'عدّل مبلغ',open:'افتح الأرشيف',search:'دوّر',approve:'اعتمد الكشف',new:'كشف جديد',file:'افتح ملف الموظفين',emps:'قايمة الموظفين',pend:'المؤجل',export:'نزّل Excel',share:'شارك الكشف',undo:'تراجع'};
+function suggest(t){if(!t)return false;
+ choices('مش فاهم الجملة دي. عدّلها لو المايك غلط، ودوس على الأمر اللي تقصده وأنا هفتكرها:',[...Object.entries(ACTN).map(([a,n])=>({t:n,fn:v=>{const ph=norm(latin(v===undefined?t:v));if(!ph)return;teach(ph,a);resetDraft();const tk=t.split(' '),pk=ph.split(' ');doAct(a,tk.filter(w=>!pk.includes(w)).join(' '))}})),{t:'ده اسم موظف مش أمر',fn:()=>{resetDraft()}}]);ACT.edit=t;drawDraft();return true}
+function teach(ph,a){const k=S.cmds.findIndex(c=>c.p===ph);if(k>=0)S.cmds[k].a=a;else S.cmds.push({p:ph,a,raw:ph});save();renderCmds()}
+function learnedCmd(t){const tk=t.split(' ');let best=null;S.cmds.forEach(c=>{const ct=c.p.split(' ');if(ct.length&&ct.every(w=>tk.includes(w))&&(!best||ct.length>best.ct.length))best={c,ct}});
+ return best?{act:best.c.a,rest:tk.filter(w=>!best.ct.includes(w)).join(' ')}:null}
+function renderCmds(){const L=$('clist');L.textContent='';$('sumCmd').textContent=`أوامري (${ar(S.cmds.length)})`;
+ if(!S.cmds.length)L.append(el('small','لسه ما علّمتوش أوامر.'));
+ S.cmds.forEach((c,k)=>{const b=el('div',null,'crow'),i=el('input'),sel=el('select'),dl=el('button','حذف');i.value=c.raw||c.p;i.setAttribute('aria-label','الجملة');
+  i.onchange=()=>{const p=norm(latin(i.value));if(!p){i.value=c.raw;return}c.p=p;c.raw=i.value.trim();save()};
+  Object.entries(ACTN).forEach(([a,n])=>sel.add(new Option(n,a)));sel.value=c.a;sel.onchange=()=>{c.a=sel.value;save()};
+  dl.onclick=()=>{S.cmds.splice(k,1);save();renderCmds()};b.append(i,sel,dl);L.append(b)})}
+Object.entries(ACTN).forEach(([a,n])=>$('ca').add(new Option(n,a)));
+$('cadd').onclick=()=>{const v=$('cp').value.trim(),p=norm(latin(v));if(!p){say('اكتب الجملة الأول',true);return}teach(p,$('ca').value);S.cmds.find(c=>c.p===p).raw=v;save();$('cp').value='';renderCmds();say('اتضاف الأمر')};
+$('cmdBox').addEventListener('toggle',()=>{if($('cmdBox').open)renderCmds()});
 function command(t){let m;
  if(ACT){if(ACT.confirm&&/^(تمام|ماشي|اه|ايوه|اكد|نفذ|نعم|ضيف)( |$)/.test(t)){const fn=ACT.opts[0].fn;ACT=null;drawDraft();fn();return true}
   if(/^(لا|لأ|الغي|الغاء|بلاش|وقف)( |$)/.test(t)){ACT=null;drawDraft();say('اتلغى');return true}
   ACT=null;drawDraft()}
  t=t.replace(/^((?:طب|يعني|بقي|يلا|اسمع|لو سمحت|ممكن|عايز|عاوز|اعمل لي|اعملي|اعمل) )+/,'');
+ {const lc=learnedCmd(t);if(lc&&doAct(lc.act,lc.rest))return true}
  {const h=intentOf(t);if(h&&doAct(h.act,h.rest))return true}
  if(/^(كشف جديد|ابدا كشف جديد|كشف تاني|افضي|فضي|افضي الكشف|فضي الكشف)$/.test(t)){newSheet();return true}
  if(/^(اعتمد|اعتماد|اعتمد الكشف|احفظ|احفظ الكشف|خزن الكشف)$/.test(t)){approve();return true}
@@ -489,7 +511,7 @@ $('eadd').onclick=()=>{const n=$('en').value.trim(),d=$('ed').value.trim(),id=id
  if(!n){say('اكتب اسم الموظف',true);return}if(id&&S.emps.some(e=>e.id===id)){say('الرقم القومي ده موجود قبل كده',true);return}
  S.emps.push({n,d,id});$('en').value=$('ed').value=$('ei').value='';save();render();renderEmps();say(`اتضاف الموظف ${n}`+(/^\d{14}$/.test(id)?'':' (راجع الرقم القومي، لازم 14 رقم)'))};
 function twice(b,fn){const label=b.textContent;b.onclick=()=>{if(b.textContent===label){b.textContent='دوس تاني للتأكيد';return}b.textContent=label;fn();save();render()}}
-$('wipe').onclick=()=>{S={emps:[],rows:[],total:0,learn:S.learn||{},verbs:S.verbs||{},archive:S.archive||[],pending:S.pending||[],title:'',curId:null};resetDraft();$('file').value='';$('cmd').value='';try{localStorage.removeItem('bonusApp2')}catch(e){}render();$('fileMsg').textContent='';$('setup').open=true;say('اتمسح كل حاجة. افتح شيت الموظفين من الأول.')};
+$('wipe').onclick=()=>{S={emps:[],rows:[],total:0,learn:S.learn||{},verbs:S.verbs||{},cmds:S.cmds||[],archive:S.archive||[],pending:S.pending||[],title:'',curId:null};resetDraft();$('file').value='';$('cmd').value='';try{localStorage.removeItem('bonusApp2')}catch(e){}render();$('fileMsg').textContent='';$('setup').open=true;say('اتمسح كل حاجة. افتح شيت الموظفين من الأول.')};
 // المايك: تطبيق أندرويد (بيعيد التشغيل لوحده)، أو خدمة المتصفح
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micErr=false;
 const micUi=on=>$('mic').textContent=on?'⏹ وقّف':'🎤 اتكلم';
@@ -510,5 +532,5 @@ else $('mic').onclick=()=>{if(rec){const r0=rec;rec=null;r0.stop();micUi(false);
  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;say('المايك ما اشتغلش هنا ('+e.error+')',true);rec=null;micUi(false)};
  r.onend=()=>{if(rec===r){try{r.start()}catch(x){rec=null;micUi(false)}}};
  rec=r;try{r.start();micUi(true);say('سامعك… اتكلم')}catch(x){rec=null;say('المايك ما فتحش',true)}};
-render();renderArch();renderPend();if(S.emps.length)$('setup').open=false;
+render();renderArch();renderPend();renderCmds();if(S.emps.length)$('setup').open=false;
 </script></body></html>
