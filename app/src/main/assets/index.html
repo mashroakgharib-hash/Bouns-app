@@ -46,6 +46,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:
 <details id="pendBox"><summary id="sumPend">المؤجل</summary><div class="form"><small>قول: «افتكر محمود أحمد ١٠٠٠» وهيتسجل هنا لحد ما تعمل كشف جديد.</small><div id="plist"></div><button id="pAll" class="pri">ضيف كل المؤجل في الكشف</button></div></details>
 <details id="cmdBox"><summary id="sumCmd">أوامري</summary><div class="form"><small>الجمل اللي علّمتها له. عدّل أي جملة أو امسحها، أو ضيف جملة جديدة بإيدك.</small><div id="clist"></div><input id="cp" aria-label="جملة جديدة" placeholder="جملة جديدة، مثلًا: امسح الإيرادات"><select id="ca" aria-label="الأمر"></select><button id="cadd" class="pri">أضف الأمر</button></div></details>
 <div class="box"><table><thead><tr><th>م</th><th>الاسم</th><th>الإدارة</th><th>المبلغ</th><th>الرقم القومي</th></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty">الكشف فاضي. دوس اتكلم وقول: أحمد حسن ١٠٠٠</div></div>
+<div class="empty" id="auth" style="padding:6px 0 0">إعداد: محمود عمر</div>
 </div>
 <footer><div id="msg" role="status">دوس 🎤 اتكلم (أو مايك الكيبورد) وقول: أحمد محمد حسن ١٠٠٠</div><div id="dInfo"></div><div id="cands"></div>
 <input id="cmd" aria-label="الاسم والمبلغ" placeholder="قول: أحمد محمد حسن ١٠٠٠" autocomplete="off" enterkeyhint="done">
@@ -53,6 +54,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:
 <div id="panel" hidden></div>
 <script>
 // ملف xlsx مبسط: ملفات XML جوه zip من غير ضغط
+const AUTH='إعداد: محمود عمر';
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
 function zip(files){const enc=new TextEncoder(),out=[],dir=[];let off=0;
  const bytes=a=>{const b=[];a.forEach(([v,n])=>{for(let i=0;i<n;i++)b.push((v>>>(8*i))&255)});return new Uint8Array(b)};
@@ -71,7 +73,7 @@ function buildXlsx(list,custom){
   let body=all.map((row,y)=>`<row r="${y+1}" ht="26" customHeight="1">`+row.map((v,x)=>cell(v,col(x)+(y+1),y===0?2:x===sh.money?3:1)).join('')+'</row>').join('');
   const t=last+1,c=col(Math.max(0,sh.money));
   if(sh.money>=0)body+=`<row r="${t}" ht="26" customHeight="1">`+sh.heads.map((h,x)=>x===sh.money?`<c r="${c}${t}" s="4"><f>SUM(${c}2:${c}${last})</f><v>${sum}</v></c>`:cell(x===1?'الإجمالي':'',col(x)+t,2)).join('')+'</row>';
-  return `${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${sh.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.7" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/><headerFooter><oddHeader>&amp;C${sh.name}</oddHeader><oddFooter>&amp;C&amp;P / &amp;N</oddFooter></headerFooter></worksheet>`};
+  return `${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${sh.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.7" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/><headerFooter><oddHeader>&amp;C${sh.name}</oddHeader><oddFooter>&amp;L${AUTH}&amp;C&amp;P / &amp;N</oddFooter></headerFooter></worksheet>`};
  const xf=(num,font,fill)=>`<xf numFmtId="${num}" fontId="${font}" fillId="${fill}" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`;
  const styles=`${H}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBE6"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/>${xf(0,0,0)}${xf(0,1,2)}${xf(3,0,0)}${xf(3,1,2)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
  const rel=(id,type,target)=>`<Relationship Id="${id}" Type="${R}/${type}" Target="${target}"/>`,rels=x=>`${H}<Relationships xmlns="${NS}package/2006/relationships">${x}</Relationships>`;
