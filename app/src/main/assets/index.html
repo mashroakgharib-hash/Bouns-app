@@ -44,7 +44,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:
 <button id="exEmps" class="pri">نزّل شيت الموظفين Excel</button></div></details>
 <details id="archBox"><summary id="sumArch">الأرشيف</summary><div class="form"><input id="asearch" aria-label="بحث في الأرشيف" placeholder="ابحث في الأرشيف: الاسم أو الشهر"><div id="alist"></div></div></details>
 <details id="pendBox"><summary id="sumPend">المؤجل</summary><div class="form"><small>قول: «افتكر محمود أحمد ١٠٠٠» وهيتسجل هنا لحد ما تعمل كشف جديد.</small><div id="plist"></div><button id="pAll" class="pri">ضيف كل المؤجل في الكشف</button></div></details>
-<details id="cmdBox"><summary id="sumCmd">أوامري</summary><div class="form"><small>الجمل اللي علّمتها له. عدّل أي جملة أو امسحها، أو ضيف جملة جديدة بإيدك.</small><div id="clist"></div><input id="cp" aria-label="جملة جديدة" placeholder="جملة جديدة، مثلًا: امسح الإيرادات"><select id="ca" aria-label="الأمر"></select><button id="cadd" class="pri">أضف الأمر</button></div></details>
+<details id="cmdBox"><summary id="sumCmd">أوامري</summary><div class="form"><small>الجمل اللي علّمتها له. عدّل أي جملة أو امسحها، أو ضيف جملة جديدة بإيدك.</small><input id="cp" aria-label="جملة جديدة" placeholder="اكتب الأمر هنا، مثلًا: افتح لي شيت الموظفين"><select id="ca" aria-label="الأمر"></select><button id="cadd" class="pri">➕ أضف الأمر</button><button id="teachBtn">🎤 قول الأمر بالصوت</button><div id="clist"></div></div></details>
 <div class="box"><table><thead><tr><th>م</th><th>الاسم</th><th>الإدارة</th><th>المبلغ</th><th>الرقم القومي</th></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty">الكشف فاضي. دوس اتكلم وقول: أحمد حسن ١٠٠٠</div></div>
 <div class="empty" id="auth" style="padding:6px 0 0">إعداد: محمود عمر</div>
 </div>
@@ -285,6 +285,7 @@ function fill(seg){
  if(r.rest){park();if(!(D.cands&&tryChoose(norm(r.rest))!==null))setName(r.rest);drawDraft()}
  if(useLast&&lastCommit&&D.i!==null&&!D.amt){D.amt=lastCommit.amt;commit()}}
 function ingest(text){blockedMsg=false;missed=[];
+ if(teachMode){teachMode=false;proposeCmd(text);return}
  let t=norm(latin(text));if(!t)return;
  if(command(t))return;
  if(!S.emps.length){say('ارفع شيت الموظفين الأول',true);$('setup').open=true;return}
@@ -400,7 +401,7 @@ function doAct(act,rest){rest=(rest||'').trim();const only=drop(rest,NOISE);
    if(!only){confirmClear();return true}
    delCmd(rest);return true;
   case 'edit':return editCmd(rest);
-  case 'open':if(/(^| )(موظفين|الموظفين)( |$)/.test(' '+norm(rest)+' ')){doAct('file','');return true}if(!only||/(^| )(ارشيف|الارشيف|كشف|شيت|الكشف|الشيت)( |$)/.test(' '+norm(rest)+' ')){openArchive(rest);return true}searchCmd(rest);return true;
+  case 'open':if(/(^| )(موظفين|الموظفين)( |$)/.test(' '+norm(rest)+' ')){doAct(/(^| )(قايمه|قائمه|اسامي|الاسامي|اسماء|الاسماء|عدل|تعديل)( |$)/.test(' '+norm(rest)+' ')?'emps':'file','');return true}if(!only||/(^| )(ارشيف|الارشيف|كشف|شيت|الكشف|الشيت)( |$)/.test(' '+norm(rest)+' ')){openArchive(rest);return true}searchCmd(rest);return true;
   case 'search':if(/^(كشف|شيت|الكشف|الشيت) /.test(rest)){openArchive(rest.replace(/^\S+ /,''));return true}if(!rest){openArchive('');return true}searchCmd(rest);return true;
   case 'approve':approve();return true;
   case 'new':newSheet();return true;
@@ -421,15 +422,27 @@ function suggest(t){if(!t)return false;
  choices('مش فاهم الجملة دي. عدّلها لو المايك غلط، ودوس على الأمر اللي تقصده وأنا هفتكرها:',[...Object.entries(ACTN).map(([a,n])=>({t:n,fn:v=>{const ph=norm(latin(v===undefined?t:v));if(!ph)return;teach(ph,a);resetDraft();const tk=t.split(' '),pk=ph.split(' ');doAct(a,tk.filter(w=>!pk.includes(w)).join(' '))}})),{t:'ده اسم موظف مش أمر',fn:()=>{resetDraft()}}]);ACT.edit=t;drawDraft();return true}
 function teach(ph,a){const k=S.cmds.findIndex(c=>c.p===ph);if(k>=0)S.cmds[k].a=a;else S.cmds.push({p:ph,a,raw:ph});save();renderCmds()}
 function learnedCmd(t){const tk=t.split(' ');let best=null;S.cmds.forEach(c=>{const ct=c.p.split(' ');if(ct.length&&ct.every(w=>tk.includes(w))&&(!best||ct.length>best.ct.length))best={c,ct}});
- return best?{act:best.c.a,rest:tk.filter(w=>!best.ct.includes(w)).join(' ')}:null}
+ return best?{act:best.c.a,rest:((best.c.r||'')+' '+tk.filter(w=>!best.ct.includes(w)).join(' ')).trim()}:null}
 function renderCmds(){const L=$('clist');L.textContent='';$('sumCmd').textContent=`أوامري (${ar(S.cmds.length)})`;
  if(!S.cmds.length)L.append(el('small','لسه ما علّمتوش أوامر.'));
  S.cmds.forEach((c,k)=>{const b=el('div',null,'crow'),i=el('input'),sel=el('select'),dl=el('button','حذف');i.value=c.raw||c.p;i.setAttribute('aria-label','الجملة');
   i.onchange=()=>{const p=norm(latin(i.value));if(!p){i.value=c.raw;return}c.p=p;c.raw=i.value.trim();save()};
   Object.entries(ACTN).forEach(([a,n])=>sel.add(new Option(n,a)));sel.value=c.a;sel.onchange=()=>{c.a=sel.value;save()};
   dl.onclick=()=>{S.cmds.splice(k,1);save();renderCmds()};b.append(i,sel,dl);L.append(b)})}
-Object.entries(ACTN).forEach(([a,n])=>$('ca').add(new Option(n,a)));
-$('cadd').onclick=()=>{const v=$('cp').value.trim(),p=norm(latin(v));if(!p){say('اكتب الجملة الأول',true);return}teach(p,$('ca').value);S.cmds.find(c=>c.p===p).raw=v;save();$('cp').value='';renderCmds();say('اتضاف الأمر')};
+$('ca').add(new Option('تلقائي (هو يفهم من الجملة)',''));Object.entries(ACTN).forEach(([a,n])=>$('ca').add(new Option(n,a)));
+function addCmd(v,act,rs){const p=norm(latin(v));if(!p)return;const k=S.cmds.findIndex(c=>c.p===p);if(k>=0)Object.assign(S.cmds[k],{a:act,r:rs||'',raw:v});else S.cmds.push({p,a:act,r:rs||'',raw:v});
+ save();renderCmds();say(`اتضاف: «${v}» = ${ACTN[act]||act}`)}
+$('cadd').onclick=()=>{const v=$('cp').value.trim(),p=norm(latin(v));if(!p){say('اكتب الأمر الأول',true);return}
+ let act=$('ca').value,rs='';if(!act){const h=intentOf(p);if(h){act=h.act;rs=h.rest}else if(learnedCmd(p)){act=learnedCmd(p).act}else{say('مش فاهم الأمر ده لوحده. اختار الأمر من القايمة اللي جنبه.',true);return}}
+ addCmd(v,act,rs);$('cp').value='';$('ca').value=''};
+let teachMode=false;
+$('teachBtn').onclick=()=>{teachMode=true;say('قول الأمر دلوقتي…');if(!$('mic').hidden&&$('mic').textContent.includes('اتكلم'))$('mic').click()};
+function proposeCmd(text){const p=norm(latin(text));if(!p){say('ما سمعتش حاجة',true);return}
+ const h=intentOf(p);
+ if(h)choices(`سمعت: «${text}» ← ${ACTN[h.act]}. أضيفه؟ (تقدر تعدّل الجملة)`,[{t:'✔ أوكي، أضفه',c:'pri',fn:v=>{const t2=(v||text).trim(),h2=intentOf(norm(latin(t2)))||h;addCmd(t2,h2.act,h2.rest)}},{t:'لأ',fn:()=>say('اتلغى')}]);
+ else choices(`سمعت: «${text}». مش فاهمه لوحدها، اختار الأمر اللي تقصده:`,[...Object.entries(ACTN).map(([a,n])=>({t:n,fn:v=>addCmd((v||text).trim(),a,'')})),{t:'لأ',fn:()=>say('اتلغى')}]);
+ ACT.edit=text;drawDraft()}
+$('cp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cadd').click()}});
 $('cmdBox').addEventListener('toggle',()=>{if($('cmdBox').open)renderCmds()});
 function command(t){let m;
  if(ACT){if(ACT.confirm&&/^(تمام|ماشي|اه|ايوه|اكد|نفذ|نعم|ضيف)( |$)/.test(t)){const fn=ACT.opts[0].fn;ACT=null;drawDraft();fn();return true}
