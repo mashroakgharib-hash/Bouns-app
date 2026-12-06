@@ -23,26 +23,27 @@ td input,td select{width:100%;padding:5px}td input.amt{min-width:0;padding:4px 2
 td button{padding:0 6px;color:var(--bad);border:0;background:none;display:block;margin:2px auto 0}
 .empty{padding:16px;text-align:center;color:var(--mute)}
 footer{position:fixed;z-index:40;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
-.bar{display:flex;gap:6px}.bar>*{flex:1}.bar input{flex:3}
-#msg{min-height:1.4em;font-size:.9rem}.draft{display:flex;gap:6px}.draft input{min-width:0}#dName{flex:3}#dAmt{flex:1.2;text-align:center}#cands{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}#cands:empty{display:none}#cands button{text-align:right;background:#fff;border:1.5px solid var(--acc);border-radius:10px;padding:9px 12px;font:inherit;font-size:.92rem;line-height:1.35}#cands button small{display:block}#dInfo{font-size:.8rem;color:var(--mute);min-height:1.3em;overflow-wrap:anywhere}#msg{font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
+.bar{display:flex;gap:6px}.bar>*{flex:1;min-height:46px}.bar #mic{flex:1.6;font-size:1.05rem}
+#msg{min-height:1.4em;font-size:.9rem}.draft{display:flex;gap:6px}.draft input{min-width:0}#dName{flex:3}#dAmt{flex:1.2;text-align:center}#cands{display:flex;flex-wrap:wrap;gap:6px;max-height:24vh;overflow:auto}#cands:empty{display:none}#cands button{flex:1 1 44%;text-align:right;background:#fff;border:1.5px solid var(--acc);border-radius:10px;padding:7px 10px;font:inherit;font-size:.86rem;line-height:1.3}#cands button.x{flex:0 0 44px;text-align:center;border-color:var(--line);color:var(--bad)}#cands input{flex:1 1 100%}tr.free td{background:#eef5ff}td.n input{margin-bottom:3px}#cands button small{display:block}#dInfo{font-size:.8rem;color:var(--mute);min-height:1.3em;overflow-wrap:anywhere}#msg{font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
 #cmd{width:100%;font-size:1.1rem;padding:12px}.erow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.erow input{width:100%}.erow button{color:var(--bad);align-self:flex-start}.crow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.crow button{color:var(--bad);align-self:flex-start}#cands input{padding:10px;font-size:1rem}
 .tools{display:flex;flex-direction:column;gap:8px}#title{font-weight:700;font-size:1.05rem;text-align:center;padding:10px;background:var(--card)}.trow{display:flex;gap:8px}.trow button{flex:1;padding:11px 6px;font-weight:700}
 .aitem{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:#fafcfb}.aitem b{display:block}.aitem .brow{display:flex;gap:6px;margin-top:8px}.aitem .brow button{flex:1;padding:8px 4px;font-size:.88rem}.aitem .brow .del{color:var(--bad)}
 #menu{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;padding:12px 12px 300px}#menu[hidden]{display:none}#menu details{margin-bottom:8px}
 #panel{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:12px 12px 300px}#panel[hidden]{display:none}.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}.pb section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}.pb section b{display:block;margin-bottom:4px}.pb li{margin:4px 0}.pb ul{margin:0;padding-inline-start:20px}
 #epager{display:flex;gap:6px;align-items:center}#epager input{flex:1;padding:0}#elist{max-height:55vh;overflow:auto}#cands button.pri{background:var(--acc);color:#fff}
+.logoM svg,#auth svg{display:block;margin:auto}.lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}.lock input{width:100%;max-width:320px;font-size:1.3rem;text-align:center;letter-spacing:2px;padding:12px}.lock .did{font-size:1.6rem;font-weight:700;letter-spacing:3px;direction:ltr;background:var(--card);border:1px dashed var(--acc);border-radius:10px;padding:10px 16px}
 </style></head><body>
 <header><div><small>الإجمالي</small><input id="total" inputmode="numeric" aria-label="الإجمالي" placeholder="٠"></div><div><small>المصروف</small><b id="spent">٠</b></div><div><small>الفاضل</small><b id="rem">—</b></div></header>
 <div class="wrap">
 <div class="tools"><input id="title" aria-label="اسم الكشف" placeholder="اسم الكشف"><div class="trow"><button id="appr" class="pri">✔ اعتماد</button><button id="newS">＋ كشف جديد</button><button id="menuBtn">☰ القايمة</button></div></div>
 
 <div class="box"><table><thead><tr><th>م</th><th>الاسم</th><th>الإدارة</th><th>المبلغ</th><th>الرقم القومي</th></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty">الكشف فاضي. دوس اتكلم وقول: أحمد حسن ١٠٠٠</div></div>
-<div class="empty" id="auth" style="padding:6px 0 0">إعداد: محمود عمر</div>
+<div class="empty" id="auth" style="padding:8px 0 0"></div>
 </div>
 <footer><div id="heard" style="font-size:.76rem;color:#8a948f"></div><div id="msg" role="status">دوس 🎤 اتكلم (أو مايك الكيبورد) وقول: أحمد محمد حسن ١٠٠٠</div><div id="dInfo"></div><div id="cands"></div>
 <input id="cmd" aria-label="الاسم والمبلغ" placeholder="قول: أحمد محمد حسن ١٠٠٠" autocomplete="off" enterkeyhint="done">
 <div class="bar"><button id="mic" class="pri">🎤 اتكلم</button><button id="undo">تراجع</button><button id="xl" class="pri">Excel</button><button id="sh" class="pri">📤 مشاركة</button></div></footer>
-<div id="menu" hidden><div class="ph"><b>القايمة</b><button id="menuX">✕ رجوع للكشف</button></div><div class="wrap" style="padding:0"><details id="setup" open><summary id="sumEmp">فتح ملف</summary><div class="form">
+<div id="menu" hidden><div class="ph"><b>القايمة</b><span class="logoM"></span><button id="menuX">✕ رجوع للكشف</button></div><div class="wrap" style="padding:0"><details id="setup" open><summary id="sumEmp">فتح ملف</summary><div class="form">
 <small>اختار أي ملف Excel: شيت الموظفين (الاسم، الإدارة، الرقم القومي)، أو كشف نزّلته من البرنامج قبل كده (فيه المبلغ). البرنامج بيعرف نوعه لوحده.</small>
 <input type="file" id="file" aria-label="شيت الموظفين"><div id="fileMsg" role="status"></div>
 <button id="wipe">امسح كل حاجة وابدأ من الأول</button></div></details>
@@ -57,7 +58,7 @@ footer{position:fixed;z-index:40;bottom:0;left:0;right:0;background:var(--card);
 <div id="panel" hidden></div>
 <script>
 // ملف xlsx مبسط: ملفات XML جوه zip من غير ضغط
-const AUTH='إعداد: محمود عمر';
+const AUTH='Mahmoud Omar';
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
 function zip(files){const enc=new TextEncoder(),out=[],dir=[];let off=0;
  const bytes=a=>{const b=[];a.forEach(([v,n])=>{for(let i=0;i<n;i++)b.push((v>>>(8*i))&255)});return new Uint8Array(b)};
@@ -251,16 +252,18 @@ function find(q,loose){const w=norm(q).split(' ').filter(Boolean),none=[];none.t
   const need=Math.max(1,Math.ceil(w.length/2));if(m>=need||(m>=1&&m+d>=need))sc.push([i,m*2+d])});
   if(sc.length){sc.sort((a,b)=>b[1]-a[1]);const top=sc[0][1],out=sc.filter(x=>x[1]>=top-1).slice(0,6).map(x=>x[0]);out.tier=2;return out}}
  return none}
-let D={q:'',i:null,amt:0,cands:null,fz:false},ACT=null,missed=[];
+let D={q:'',i:null,amt:0,cands:null,fz:false},ACT=null,UNK=[];
 const ek=e=>e.id||e.n,lk=q=>norm(q).replace(/[0-9٠-٩]+/g,' ').replace(/\s+/g,' ').trim();
 const learnPick=(q,i)=>{const k=lk(q);if(k&&S.emps[i]){S.learn[k]=ek(S.emps[i]);save()}};
 const learned=q=>{const v=S.learn[lk(q)];return v===undefined?-1:S.emps.findIndex(e=>ek(e)===v)};
 function choose(k){const i=D.cands&&D.cands[k];if(i===undefined)return;learnPick(D.q,i);D.i=i;D.cands=null;D.fz=false;drawDraft();if(D.amt>0)commit();else{guide()}}
 const CMD='ضيف|ضيفه|ضيفها|اضف|اضافه|اضيف|سجل|سجله';
+function addX(cb){if(!cb.children.length)return;const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','قفل');x.onclick=()=>{ACT=null;UNK=[];resetDraft();say('')};cb.append(x)}
 function drawDraft(){const e=D.i===null?null:S.emps[D.i],cb=$('cands');cb.textContent='';
  if(ACT&&!D.cands){$('dInfo').textContent=ACT.msg;let inp=null;if(ACT.edit!==undefined){inp=document.createElement('input');inp.value=ACT.edit;inp.setAttribute('aria-label','الجملة');cb.append(inp)}
- ACT.opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;if(o.c)b.className=o.c;b.onclick=()=>{const fn=o.fn,v=inp?inp.value:undefined;ACT=null;drawDraft();fn(v)};cb.append(b)});return}
+ ACT.opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;if(o.c)b.className=o.c;b.onclick=()=>{const fn=o.fn,v=inp?inp.value:undefined;ACT=null;drawDraft();fn(v)};cb.append(b)});addX(cb);return}
  if(D.cands&&e===null)D.cands.forEach((i,k)=>{const b=document.createElement('button'),x=S.emps[i];b.type='button';b.append(ar(k+1)+') '+x.n);const sm=document.createElement('small');sm.textContent=[x.d,x.id?'…'+ar(x.id.slice(-4)):''].filter(Boolean).join(' · ');b.append(sm);b.onclick=()=>choose(k);cb.append(b)});
+ addX(cb);
  $('dInfo').textContent=e?`${e.n} — ${e.d}${D.amt?' — '+fmt(D.amt):''}`:D.cands?'دوس على الشخص الصح:':D.q?'مش موجود في الشيت':D.amt?'المبلغ '+fmt(D.amt):''}
 const resetDraft=()=>{D={q:'',i:null,amt:0,cands:null,fz:false};drawDraft()};
 function setName(q){D.q=q;const li=learned(q);if(li>=0){D.cands=null;D.i=li;D.fz=false;drawDraft();return}const c=find(q,true);if(c.tier===2){D.cands=c.slice(0,5);D.i=null;D.fz=true;D.loose=true;drawDraft();return}D.loose=false;D.cands=c.length>1?c.slice(0,4):null;D.i=c.length===1?c[0]:null;D.fz=c.length===1&&c.tier>0;drawDraft()}
@@ -283,7 +286,7 @@ function fill(seg){
  const same=/(^| )(نفس المبلغ|نفس الفلوس|نفسه|زيه|زي اللي قبله|زي اللي فات)(?= |$)/g;let useLast=false,sg=norm(seg);
  if(same.test(sg)){useLast=true;sg=sg.replace(same,' ')}
  const r=parse(sg);if(r.total!==null){S.total=r.total;save();render()}
- const park=()=>{if(D.q&&D.i===null&&D.amt>0){if(!D.cands){missed.push(D.q);resetDraft();return}if(D.amt>room()){blockedMsg=true;say(`"${D.q}" ما اتسجلش: المبلغ هيعدّي الإجمالي (الفاضل ${fmt(room())})`,true);resetDraft();return}S.rows.push({q:D.q,i:null,amt:D.amt,fz:false});resetDraft();save();render(true)}};
+ const park=()=>{if(D.q&&D.i===null&&D.amt>0){if(!D.cands){UNK.push({q:D.q,amt:D.amt});resetDraft();return}if(D.amt>room()){blockedMsg=true;say(`"${D.q}" ما اتسجلش: المبلغ هيعدّي الإجمالي (الفاضل ${fmt(room())})`,true);resetDraft();return}S.rows.push({q:D.q,i:null,amt:D.amt,fz:false});resetDraft();save();render(true)}};
  r.items.forEach(x=>{
   if(!x.q&&D.i===null&&!D.q&&lastCommit&&lastCommit.amt===x.amt&&Date.now()-lastCommit.t<6000)return;
   if(x.q){park();setName(x.q)}
@@ -291,7 +294,7 @@ function fill(seg){
   if(D.i!==null&&D.amt>0)commit()});
  if(r.rest){park();if(!(D.cands&&tryChoose(norm(r.rest))!==null))setName(r.rest);drawDraft()}
  if(useLast&&lastCommit&&D.i!==null&&!D.amt){D.amt=lastCommit.amt;commit()}}
-function ingest(text){blockedMsg=false;missed=[];$('heard').textContent='سمعت: '+text;
+function ingest(text){blockedMsg=false;UNK=[];$('heard').textContent='سمعت: '+text;
  if(teachMode){teachMode=false;proposeCmd(text);return}
  let t=norm(latin(text));if(!t)return;
  if(command(t))return;
@@ -300,10 +303,20 @@ function ingest(text){blockedMsg=false;missed=[];$('heard').textContent='سمع�
  const parts=(' '+t+' ').split(new RegExp(` (${CMD})(?= )`));let did=false;
  parts.forEach((p,k)=>{if(k%2===0){if(p.trim()){fill(p);did=true}}else{if(commit())did=true;else did=true}});
  if(D.i!==null&&D.amt>0&&commit())did=true;
- if(D.q&&D.i===null&&!D.cands&&D.amt>0){missed.push(D.q);resetDraft()}
- if(missed.length){say(`مش موجود في الشيت (اتجاهلت): ${missed.join('، ')}`+(D.cands?' — واختار اللي تحت':''),true);if(!D.cands&&!D.q&&!D.amt)return}
- if(!blockedMsg&&!missed.length&&(D.q||D.amt||D.cands))guide();else if(!did&&!missed.length&&!suggest(t))say('ما فهمتش. قول الاسم، وبعدين المبلغ، وبعدين ضيف.',true);
- if(D.q&&D.i===null&&!D.cands&&!D.amt&&!missed.length&&!/\d/.test(t)&&t.split(' ').length<=5)suggest(t)}
+ if(D.q&&D.i===null&&!D.cands){UNK.push({q:D.q,amt:D.amt||0});resetDraft()}
+ if(UNK.length){fixNext();return}
+ if(!blockedMsg&&(D.q||D.amt||D.cands))guide();else if(!did)proposeCmd(text,true)}
+// اسم مش موجود: اختيارات صغيرة (صف حر / أقرب أسماء / أمر / تجاهل)
+function nearest(q,k){let c=find(q,true);if(c.length)return c.slice(0,k);const w=norm(q).split(' ').filter(x=>x.length>1),sc=[];
+ S.emps.forEach((e,i)=>{let m=0;for(const x of w)for(const y of nw(e))if(lev(ph(x),ph(y),2)<=2){m++;break}if(m)sc.push([i,m])});
+ return sc.sort((a,b)=>b[1]-a[1]).slice(0,k).map(z=>z[0])}
+function addFree(q,amt){if(amt>room()){say(`المبلغ هيعدّي الإجمالي. الفاضل ${fmt(room())}. عدّل المبلغ وجرّب تاني.`,true);return false}
+ S.rows.push({q,i:null,amt,fz:false});save();render(true);say(`اتضاف صف حر: ${q}`+(amt?` — ${fmt(amt)}`:' (املا المبلغ من الجدول)'));return true}
+function fixNext(){const u=UNK.shift();if(!u)return;const more=()=>{if(UNK.length)fixNext()};
+ const o=[{t:u.amt?`➕ صف حر «${u.q}» — ${fmt(u.amt)}`:`➕ صف حر «${u.q}»`,c:'pri',fn:()=>{addFree(u.q,u.amt);more()}}];
+ nearest(u.q,3).forEach(i=>{const e=S.emps[i];o.push({t:e.n+(e.d?' · '+e.d:''),fn:()=>{learnPick(u.q,i);D={q:u.q,i,amt:u.amt,cands:null,fz:false};if(u.amt)commit();else{drawDraft();guide()}more()}})});
+ o.push({t:'🧠 ده أمر',fn:()=>{proposeCmd(u.q)}},{t:'تجاهل',fn:more});
+ choices(`مش لاقي «${u.q}» في الشيت${UNK.length?` (فاضل ${ar(UNK.length)})`:''}. اختار:`,o)}
 // ===== القايمة =====
 function openMenu(id){$('menu').hidden=false;['setup','empsBox','archBox','pendBox','cmdBox','setBox'].forEach(k=>$(k).open=(k===id));if(id==='empsBox')renderEmps();if(id==='archBox')renderArch();if(id==='pendBox')renderPend();if(id==='cmdBox')renderCmds();$('menu').scrollTop=0}
 const closeMenu=()=>{$('menu').hidden=true};
@@ -320,7 +333,6 @@ function archiveSave(){const now=new Date(),id=S.curId||Date.now(),k=S.archive.f
  if(k>=0)S.archive[k]=en;else S.archive.unshift(en);S.curId=id;save();return en}
 const stash=()=>{if(!S.rows.length)return false;archiveSave();return true};
 function approve(){if(!S.rows.length){say('الكشف فاضي',true);return}
- if(S.rows.some(x=>x.i===null)){say('اختار الموظف في الصفوف الصفرا الأول',true);return}
  const en=archiveSave();render();renderArch();say(`اتعتمد واتحفظ في الأرشيف: ${en.title}. تقدر تعدّل وتعتمد تاني.`)}
 function newSheet(){const had=stash();S.rows=[];S.total=0;S.curId=null;S.title='';resetDraft();ACT=null;save();render();renderArch();
  say((had?'اتحفظ الكشف القديم في الأرشيف. ':'')+'كشف جديد فاضي.'+(S.pending.length?` عندك ${ar(S.pending.length)} في المؤجل.`:''))}
@@ -373,6 +385,7 @@ function bulkDept(rest,soft){const r=parse(rest),x=r.items[0];if(!x||!x.amt){if(
  const depts=[...new Set(S.emps.map(e=>e.d).filter(Boolean))],sc=depts.map(d=>[d,deptScore(x.q,d)]).filter(z=>z[1]<9);
  if(!sc.length){if(soft)return false;say(`مفيش إدارة اسمها "${x.q}"`,true);return true}
  const best=Math.min(...sc.map(z=>z[1])),pick=sc.filter(z=>z[1]===best).map(z=>z[0]);
+ if(soft){const d=pick[0],n=S.emps.filter(e=>norm(e.d)===norm(d)).length;choices(`«${x.q}» — ${fmt(x.amt)}:`,[{t:`➕ صف واحد باسم «${d}»`,c:'pri',fn:()=>addFree(d,x.amt)},{t:`كل موظفين ${d} (${ar(n)}) × ${fmt(x.amt)}`,fn:()=>bulkConfirm(d,x.amt)}]);return true}
  if(pick.length>1)choices('أنهي إدارة؟',pick.slice(0,5).map(d=>({t:d,fn:()=>bulkConfirm(d,x.amt)})));else bulkConfirm(pick[0],x.amt);return true}
 function bulkConfirm(dept,amt){const list=S.emps.map((e,i)=>i).filter(i=>norm(S.emps[i].d)===norm(dept)),have=new Set(S.rows.map(z=>z.i)),add=list.filter(i=>!have.has(i)),skip=list.length-add.length,tot=add.length*amt;
  if(!add.length){say('كل موظفين الإدارة دي موجودين في الكشف',true);return}
@@ -430,29 +443,24 @@ function intentOf(t){const toks=t.split(' ').filter(Boolean);if(!toks.length)ret
  const core=toks.filter(w=>!FILL.has(w)),v=core[0];if(!v)return null;
  const act=S.verbs[v]||VMAP[v];if(!act)return null;const rs=core.slice(1);if(rs.length>1&&(rs[0]==='علي'||rs[0]==='عن'))rs.shift();return{act,rest:rs.join(' '),verb:v}}
 const ACTN={clear:'فضّي الكشف',del:'امسح صف أو كشف',edit:'عدّل مبلغ',open:'افتح الأرشيف',search:'دوّر',approve:'اعتمد الكشف',new:'كشف جديد',file:'افتح ملف الموظفين',emps:'قايمة الموظفين',pend:'المؤجل',export:'نزّل Excel',share:'شارك الكشف',undo:'تراجع'};
-function suggest(t){if(!t)return false;
- choices('مش فاهم الجملة دي. عدّلها لو المايك غلط، ودوس على الأمر اللي تقصده وأنا هفتكرها:',[...Object.entries(ACTN).map(([a,n])=>({t:n,fn:v=>{const ph=norm(latin(v===undefined?t:v));if(!ph)return;teach(ph,a);resetDraft();const tk=t.split(' '),pk=ph.split(' ');doAct(a,tk.filter(w=>!pk.includes(w)).join(' '))}})),{t:'ده اسم موظف مش أمر',fn:()=>{resetDraft()}}]);ACT.edit=t;drawDraft();return true}
-function teach(ph,a){const k=S.cmds.findIndex(c=>c.p===ph);if(k>=0)S.cmds[k].a=a;else S.cmds.push({p:ph,a,raw:ph});save();renderCmds()}
 function learnedCmd(t){const tk=t.split(' ');let best=null;S.cmds.forEach(c=>{const ct=c.p.split(' ');if(ct.length&&ct.every(w=>tk.includes(w))&&(!best||ct.length>best.ct.length))best={c,ct}});
  return best?{act:best.c.a,rest:((best.c.r||'')+' '+tk.filter(w=>!best.ct.includes(w)).join(' ')).trim()}:null}
 function renderCmds(){const L=$('clist');L.textContent='';$('sumCmd').textContent=`أوامري (${ar(S.cmds.length)})`;
  if(!S.cmds.length)L.append(el('small','لسه ما علّمتوش أوامر.'));
  S.cmds.forEach((c,k)=>{const b=el('div',null,'crow'),i=el('input'),sel=el('select'),dl=el('button','حذف');i.value=c.raw||c.p;i.setAttribute('aria-label','الجملة');
   i.onchange=()=>{const p=norm(latin(i.value));if(!p){i.value=c.raw;return}c.p=p;c.raw=i.value.trim();save()};
-  Object.entries(ACTN).forEach(([a,n])=>sel.add(new Option(n,a)));sel.value=c.a;sel.onchange=()=>{c.a=sel.value;save()};
+  sel.add(new Option('— اختار الشغل —',''));Object.entries(ACTN).forEach(([a,n])=>sel.add(new Option(n,a)));sel.value=c.a||'';sel.onchange=()=>{c.a=sel.value;save()};
   dl.onclick=()=>{S.cmds.splice(k,1);save();renderCmds()};b.append(i,sel,dl);L.append(b)})}
-$('ca').add(new Option('تلقائي (هو يفهم من الجملة)',''));Object.entries(ACTN).forEach(([a,n])=>$('ca').add(new Option(n,a)));
+$('ca').add(new Option('— الشغل: هو يفهم أو أحدده بعدين —',''));Object.entries(ACTN).forEach(([a,n])=>$('ca').add(new Option(n,a)));
 function addCmd(v,act,rs){const p=norm(latin(v));if(!p)return;const k=S.cmds.findIndex(c=>c.p===p);if(k>=0)Object.assign(S.cmds[k],{a:act,r:rs||'',raw:v});else S.cmds.push({p,a:act,r:rs||'',raw:v});
- save();renderCmds();say(`اتضاف: «${v}» = ${ACTN[act]||act}`)}
+ save();renderCmds();say(act?`اتضاف: «${v}» = ${ACTN[act]||act}`:`اتضاف «${v}» في أوامري. افتح القايمة ← أوامري واختار له الشغل.`)}
 $('cadd').onclick=()=>{const v=$('cp').value.trim(),p=norm(latin(v));if(!p){say('اكتب الأمر الأول',true);return}
- let act=$('ca').value,rs='';if(!act){const h=intentOf(p);if(h){act=h.act;rs=h.rest}else if(learnedCmd(p)){act=learnedCmd(p).act}else{say('مش فاهم الأمر ده لوحده. اختار الأمر من القايمة اللي جنبه.',true);return}}
+ let act=$('ca').value,rs='';if(!act){const h=intentOf(p);if(h){act=h.act;rs=h.rest}}
  addCmd(v,act,rs);$('cp').value='';$('ca').value=''};
 let teachMode=false;
 $('teachBtn').onclick=()=>{teachMode=true;say('قول الأمر دلوقتي…');if(!$('mic').hidden&&$('mic').textContent.includes('اتكلم'))$('mic').click()};
-function proposeCmd(text){const p=norm(latin(text));if(!p){say('ما سمعتش حاجة',true);return}
- const h=intentOf(p);
- if(h)choices(`سمعت: «${text}» ← ${ACTN[h.act]}. أضيفه؟ (تقدر تعدّل الجملة)`,[{t:'✔ أوكي، أضفه',c:'pri',fn:v=>{const t2=(v||text).trim(),h2=intentOf(norm(latin(t2)))||h;addCmd(t2,h2.act,h2.rest)}},{t:'لأ',fn:()=>say('اتلغى')}]);
- else choices(`سمعت: «${text}». مش فاهمه لوحدها، اختار الأمر اللي تقصده:`,[...Object.entries(ACTN).map(([a,n])=>({t:n,fn:v=>addCmd((v||text).trim(),a,'')})),{t:'لأ',fn:()=>say('اتلغى')}]);
+function proposeCmd(text,fromName){const p=norm(latin(text));if(!p){say('ما سمعتش حاجة',true);return}
+ choices(`سمعت: «${text}». أضيفها في «أوامري»؟ (تقدر تعدّل الجملة)`,[{t:'➕ أضفها في أوامري',c:'pri',fn:v=>{const t2=(v||text).trim(),h2=intentOf(norm(latin(t2)));addCmd(t2,h2?h2.act:'',h2?h2.rest:'')}},{t:fromName?'لأ، ده اسم موظف':'لأ',fn:()=>{if(fromName)resetDraft();say('اتلغى')}}]);
  ACT.edit=text;drawDraft()}
 $('cp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cadd').click()}});
 $('cmdBox').addEventListener('toggle',()=>{if($('cmdBox').open)renderCmds()});
@@ -461,7 +469,7 @@ function command(t){let m;
   if(/^(لا|لأ|الغي|الغاء|بلاش|وقف)( |$)/.test(t)){ACT=null;drawDraft();say('اتلغى');return true}
   ACT=null;drawDraft()}
  t=t.replace(/^((?:طب|يعني|بقي|يلا|اسمع|لو سمحت|ممكن|عايز|عاوز|اعمل لي|اعملي|اعمل) )+/,'');
- {const lc=learnedCmd(t);if(lc&&doAct(lc.act,lc.rest))return true}
+ {const lc=learnedCmd(t);if(lc){if(!lc.act){say('الأمر ده متسجل في أوامري، بس لسه ما اخترتش له شغل. افتح القايمة ← أوامري.',true);return true}if(doAct(lc.act,lc.rest))return true}}
  {const h=intentOf(t);if(h&&doAct(h.act,h.rest))return true}
  if(/^(كشف جديد|ابدا كشف جديد|كشف تاني|افضي|فضي|افضي الكشف|فضي الكشف)$/.test(t)){newSheet();return true}
  if(/^(اعتمد|اعتماد|اعتمد الكشف|احفظ|احفظ الكشف|خزن الكشف)$/.test(t)){approve();return true}
@@ -490,22 +498,23 @@ function render(scroll){
  const B=$('body');B.textContent='';$('empty').hidden=S.rows.length>0;
  const cnt={};S.rows.forEach(x=>{if(x.i!==null)cnt[x.i]=(cnt[x.i]||0)+1});
  S.rows.forEach((x,k)=>{const tr=el('tr'),e=x.i===null?null:S.emps[x.i];
-  if(!e||cnt[x.i]>1||x.fz)tr.className='amb';
+  if(e&&(cnt[x.i]>1||x.fz))tr.className='amb';
   const num=el('td',ar(k+1)),b=el('button','✕');b.setAttribute('aria-label','حذف الصف');b.onclick=()=>{S.rows.splice(k,1);save();render()};num.append(b);tr.append(num);
   const n=el('td',null,'n');
   if(e){n.textContent=e.n+(cnt[x.i]>1?' (متكرر!)':'')+(x.fz?' (بالشبه، دوس عليه لو صح)':'');if(x.fz)n.onclick=()=>{x.fz=false;save();render()}}
-  else{const sel=el('select');sel.setAttribute('aria-label','اختار الموظف');const c=find(x.q);sel.add(new Option(`اختار: ${x.q}`,''));
+  else{const ni=el('input');ni.value=x.q;ni.setAttribute('aria-label','الاسم');ni.onchange=()=>{x.q=ni.value.trim();save();render()};n.append(ni);const sel=el('select');sel.setAttribute('aria-label','ربط بموظف من الشيت');const c=find(x.q);sel.add(new Option('🔗 ربط بموظف',''));
    [...c,...S.emps.map((_,i)=>i).filter(i=>!c.includes(i))].forEach(i=>sel.add(new Option(`${S.emps[i].n} - ${S.emps[i].d}`,i)));
-   sel.onchange=()=>{x.i=sel.value===''?null:+sel.value;if(x.i!==null)learnPick(x.q,x.i);save();render()};n.append(sel)}
+   sel.onchange=()=>{x.i=sel.value===''?null:+sel.value;if(x.i!==null)learnPick(x.q,x.i);save();render()};n.append(sel);tr.className='free'}
   tr.append(n,el('td',e?e.d:'—'));
   const a=el('td'),inp=el('input','', 'amt');inp.inputMode='numeric';inp.value=ar(x.amt);inp.setAttribute('aria-label','المبلغ');
   inp.onchange=()=>{const v=latin(inp.value).replace(/[,٬،\s]/g,''),nv=/^\d+$/.test(v)?+v:0;if(S.total&&spentNow()-x.amt+nv>S.total){say(`المبلغ ده هيعدّي الإجمالي. أقصى مبلغ للصف ده ${fmt(S.total-spentNow()+x.amt)}.`,true);render();return}x.amt=nv;save();render()};a.append(inp);
   const id=el('td',e?ar(e.id):'—','id');
   tr.append(a,id);B.append(tr)});
- const err=!S.rows.length?'الكشف فاضي':S.rows.some(x=>x.i===null)?'اختار الموظف في الصفوف الصفرا':Object.values(cnt).some(c=>c>1)?'فيه موظف متكرر':S.rows.some(x=>x.amt<=0)?'فيه مبلغ ناقص':S.total&&rem<0?`المصروف زاد ${fmt(-rem)} عن الإجمالي`:'';
+ const err=!S.rows.length?'الكشف فاضي':Object.values(cnt).some(c=>c>1)?'فيه موظف متكرر':S.rows.some(x=>x.amt<=0)?'فيه مبلغ ناقص':S.total&&rem<0?`المصروف زاد ${fmt(-rem)} عن الإجمالي`:'';
  $('xl').disabled=$('sh').disabled=!!err;$('xl').title=err;window._err=err;
  if(scroll)window.scrollTo(0,document.body.scrollHeight)}
 $('total').onchange=e=>{const v=latin(e.target.value).replace(/[,٬،\s]/g,''),nv=/^\d+$/.test(v)?+v:0;if(nv>0&&nv<spentNow()){say(`الإجمالي أقل من المصروف (${fmt(spentNow())}). امسح صفوف الأول.`,true);render();return}S.total=nv;save();render()};
+const exRows=()=>S.rows.map(x=>({e:x.i===null?{n:x.q,d:'',id:''}:S.emps[x.i],amt:x.amt}));
 function shareBlob(blob,name){
  if(window.Android&&Android.shareFile){const fr=new FileReader();fr.onload=()=>Android.shareFile(fr.result.split(',')[1],name);fr.readAsDataURL(blob);return}
  try{const file=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}}catch(e){}
@@ -513,8 +522,8 @@ function shareBlob(blob,name){
 function saveBlob(blob,name){
  if(window.Android&&Android.saveFile){const fr=new FileReader();fr.onload=()=>Android.saveFile(fr.result.split(',')[1],name);fr.readAsDataURL(blob)}
  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();say('الملف اتنزّل')}}
-$('xl').onclick=()=>{if(window._err){say(window._err,true);return}saveBlob(buildXlsx(S.rows.map(x=>({e:S.emps[x.i],amt:x.amt}))),safeName(S.title||defTitle())+'.xlsx')};
-$('sh').onclick=()=>{if(window._err){say(window._err,true);return}shareBlob(buildXlsx(S.rows.map(x=>({e:S.emps[x.i],amt:x.amt}))),safeName(S.title||defTitle())+'.xlsx')};
+$('xl').onclick=()=>{if(window._err){say(window._err,true);return}saveBlob(buildXlsx(exRows()),safeName(S.title||defTitle())+'.xlsx')};
+$('sh').onclick=()=>{if(window._err){say(window._err,true);return}shareBlob(buildXlsx(exRows()),safeName(S.title||defTitle())+'.xlsx')};
 $('exEmps').onclick=()=>{if(!S.emps.length){say('مفيش موظفين',true);return}
  saveBlob(buildXlsx([],{name:'الموظفين',heads:['م','الاسم','الإدارة','الرقم القومي'],w:[6,32,20,22],money:-1,rows:S.emps.map((e,i)=>[ar(i+1),e.n,e.d,ar(e.id)])}),'شيت-الموظفين.xlsx')};
 // عرض الموظفين وتعديلهم
@@ -559,5 +568,19 @@ else $('mic').onclick=()=>{if(rec){const r0=rec;rec=null;r0.stop();micUi(false);
  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;say('المايك ما اشتغلش هنا ('+e.error+')',true);rec=null;micUi(false)};
  r.onend=()=>{if(rec===r){try{r.start()}catch(x){rec=null;micUi(false)}}};
  rec=r;try{r.start();micUi(true);say('سامعك… اتكلم')}catch(x){rec=null;say('المايك ما فتحش',true)}};
+
+const LOCK=true,SEC='ceda95551136de5dab8007da';
+function cyrb(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+function codeFor(id){return String(cyrb(SEC+'|'+id.replace(/[^A-Z0-9]/gi,'').toUpperCase())%100000000).padStart(8,'0')}
+function devId(){let d='';try{d=localStorage.getItem('did')||''}catch(e){}if(!d){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const a=new Uint8Array(8);(crypto||window.crypto).getRandomValues(a);d=[...a].map(x=>A[x%A.length]).join('');d=d.slice(0,4)+'-'+d.slice(4);try{localStorage.setItem('did',d)}catch(e){}}return d}
+function logoSVG(w){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 74" width="${w}" role="img" aria-label="Mahmoud Omar"><defs><linearGradient id="lg${w}" x1="0" x2="1"><stop offset="0" stop-color="#0f6b57"/><stop offset="1" stop-color="#c9971c"/></linearGradient></defs><text x="150" y="46" text-anchor="middle" font-family="'Snell Roundhand','Segoe Script','Brush Script MT','Palatino Linotype',Georgia,serif" font-style="italic" font-weight="700" font-size="40" fill="url(#lg${w})">Mahmoud Omar</text><path d="M40 60 C110 52 200 52 262 60" stroke="url(#lg${w})" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="268" cy="60" r="2.5" fill="#c9971c"/></svg>`}
+function lockOK(){if(!LOCK)return true;try{return localStorage.getItem('act')===codeFor(devId())}catch(e){return false}}
+function showLock(){const d=devId(),o=document.createElement('div');o.className='lock';o.innerHTML=logoSVG(240)+'<div>الرقم ده خاص بتليفونك. ابعته لصاحب البرنامج ياخد منه كود التفعيل:</div><div class="did"></div><input id="lk" inputmode="numeric" placeholder="كود التفعيل" aria-label="كود التفعيل"><button id="lkb" class="pri">تفعيل</button><div id="lkm" class="bad"></div>';
+ o.querySelector('.did').textContent=d;document.body.append(o);
+ const go=()=>{const v=o.querySelector('#lk').value.replace(/[^0-9٠-٩]/g,'').replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632);if(v===codeFor(d)){try{localStorage.setItem('act',v)}catch(e){}o.remove()}else o.querySelector('#lkm').textContent='الكود غلط'};
+ o.querySelector('#lkb').onclick=go;o.querySelector('#lk').onkeydown=e=>{if(e.key==='Enter')go()}}
+document.querySelectorAll('#auth').forEach(e=>e.innerHTML=logoSVG(170));document.querySelectorAll('.logoM').forEach(e=>e.innerHTML=logoSVG(110));
+if(!lockOK())showLock();
 render();renderArch();renderPend();renderCmds();if(!S.emps.length)openMenu('setup');else{$('setup').open=false}
 </script></body></html>
