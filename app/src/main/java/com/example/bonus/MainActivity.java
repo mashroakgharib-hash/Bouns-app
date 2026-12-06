@@ -121,6 +121,8 @@ public class MainActivity extends Activity {
     }
 
     private String lastPartial = "";
+    private String lastSent = "";
+    private boolean muteBeep = true;
     private boolean muted = false;
 
     private void mute(boolean on) {
@@ -129,8 +131,7 @@ public class MainActivity extends Activity {
         try {
             android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
             int d = on ? android.media.AudioManager.ADJUST_MUTE : android.media.AudioManager.ADJUST_UNMUTE;
-            int[] st = {android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.STREAM_NOTIFICATION,
-                    android.media.AudioManager.STREAM_SYSTEM};
+            int[] st = {android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.STREAM_NOTIFICATION};
             for (int x : st) am.adjustStreamVolume(x, d, 0);
         } catch (Exception ignored) { }
     }
@@ -151,7 +152,7 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L);
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L);
-        mute(true);
+        if (muteBeep) mute(true);
         lastPartial = "";
         rec.startListening(i);
         js("onNativeState('listening')");
@@ -185,18 +186,23 @@ public class MainActivity extends Activity {
         public void onResults(Bundle b) {
             retries = 0;
             ArrayList<String> l = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-            if (l != null && !l.isEmpty()) js("onNativeSpeech(" + JSONObject.quote(l.get(0)) + ",true)");
+            if (l != null && !l.isEmpty()) {
+                lastSent = l.get(0);
+                js("onNativeSpeech(" + JSONObject.quote(l.get(0)) + ",true)");
+            }
             lastPartial = "";
-            if (wantListening) restart(150);
+            if (wantListening) restart(300);
             else js("onNativeState('idle')");
         }
 
         @Override
         public void onError(int e) {
-            if (!lastPartial.isEmpty()) {
+            if (!lastPartial.isEmpty() && !lastPartial.equals(lastSent)
+                    && (e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || e == SpeechRecognizer.ERROR_NO_MATCH)) {
+                lastSent = lastPartial;
                 js("onNativeSpeech(" + JSONObject.quote(lastPartial) + ",true)");
-                lastPartial = "";
             }
+            lastPartial = "";
             // 6 صمت، 7 ما فهمش: نكمل الاستماع
             if (e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || e == SpeechRecognizer.ERROR_NO_MATCH) {
                 if (wantListening) restart(300);
@@ -244,6 +250,12 @@ public class MainActivity extends Activity {
                 retries = 0;
                 begin();
             });
+        }
+
+        @JavascriptInterface
+        public void setMute(boolean on) {
+            muteBeep = on;
+            if (!on) runOnUiThread(() -> mute(false));
         }
 
         @JavascriptInterface
