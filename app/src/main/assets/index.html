@@ -297,6 +297,7 @@ function fill(seg){
  if(r.rest){park();if(!(D.cands&&tryChoose(norm(r.rest))!==null))setName(r.rest);drawDraft()}
  if(useLast&&lastCommit&&D.i!==null&&!D.amt){D.amt=lastCommit.amt;commit()}}
 let RAW='';
+function isQuestion(t){return /(^| )(يعني ايه|يعني اي|معني ايه|معناها ايه|ليه|ازاي|امتي|فين|ايه ده|ايه دا|ايه ده|ايه الي|ايه اللي|هو ايه|مين ده|مش فاهم|فهمني)( |$)/.test(' '+t+' ')}
 function maybeAct(t){const tk=t.split(' ').filter(x=>x&&!FILL.has(x)),v=tk[0];if(!v||v.length<3||/\d/.test(t)||parse(t).items.some(x=>x.amt>0)||find(t).length)return false;
  const cand=new Set();for(const w in VMAP){const mx=v.length<5?1:2;if(Math.abs(w.length-v.length)<=mx&&lev(ph(v),ph(w),mx)<=mx)cand.add(VMAP[w])}if(!cand.size)return false;
  const rest=tk.slice(1).join(' ');choices(`تقصد إيه؟ سمعت: «${t}»`,[...cand].slice(0,3).map(a=>({t:ACTN[a],c:'pri',fn:()=>{doAct(a,rest)}})).concat([{t:'لأ، ده اسم',fn:()=>{D.q=t;setName(t);guide()}}]));return true}
@@ -305,6 +306,7 @@ function ingest(text){RAW=text;blockedMsg=false;UNK=[];$('heard').textContent='�
  let t=norm(latin(text));if(!t)return;
  if(command(t))return;
  if(!S.emps.length){say('ارفع شيت الموظفين الأول',true);openMenu('setup');return}
+ if(isQuestion(t)&&!parse(t).items.some(x=>x.amt>0)){say('ده سؤال. أنا بنفذ أوامر بس: اسم ومبلغ، أو أمر زي فضّي الكشف.');return}
  if(maybeAct(t))return
  if(D.cands){const rest=tryChoose(t);if(rest!==null){t=norm(rest);drawDraft()}}
  const parts=(' '+t+' ').split(new RegExp(` (${CMD})(?= )`));let did=false;
@@ -376,7 +378,7 @@ function searchCmd(q){const c=find(q,true).slice(0,8);
   S.rows.forEach(x=>{if(x.i===i)ul.append(el('li',`في الكشف الحالي: ${fmt(x.amt)}`))});
   S.archive.forEach(a=>a.rows.forEach(r=>{if(sameEmp(r,e))ul.append(el('li',`${a.title} (${dstr(new Date(a.date))}): ${fmt(r.amt)}`))}));
   S.pending.forEach(p=>{if(sameEmp(p,e))ul.append(el('li',`مؤجل: ${fmt(p.amt)}`))});
-  if(!ul.children.length)ul.append(el('li','لسه ما خدش حاجة في أي كشف'));sec.append(ul);b.append(sec)}))}
+  if(!ul.children.length)ul.append(el('li',`${e.n}: مفيش له مبلغ في أي كشف`));sec.append(ul);b.append(sec)}))}
 const rowIdx=q=>{const c=new Set(find(q)),nq=norm(q);return S.rows.map((x,k)=>k).filter(k=>S.rows[k].i!==null?c.has(S.rows[k].i):norm((S.rows[k].q||'')+' '+(S.rows[k].d||'')).includes(nq))};
 const rowName=k=>{const x=S.rows[k],e=x.i===null?null:S.emps[x.i];return `${e?e.n:(x.q||x.d)} — ${fmt(x.amt)}`};
 function delCmd(q){const ix=rowIdx(q);if(!ix.length){say(`مفيش في الكشف حد اسمه "${q}"`,true);return}
