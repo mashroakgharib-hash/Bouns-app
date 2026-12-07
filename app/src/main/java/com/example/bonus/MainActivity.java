@@ -136,31 +136,37 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
     }
 
-    private void begin() {
-        destroyRec();
+    private void begin() { begin(true); }
+
+    private void begin(boolean fresh) {
+        if (fresh || rec == null) destroyRec();
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             wantListening = false;
             js("onNativeState('unavailable')");
             return;
         }
-        rec = SpeechRecognizer.createSpeechRecognizer(this);
-        rec.setRecognitionListener(listener);
+        if (rec == null) {
+            rec = SpeechRecognizer.createSpeechRecognizer(this);
+            rec.setRecognitionListener(listener);
+        }
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L);
         if (muteBeep) mute(true);
         lastPartial = "";
         rec.startListening(i);
         js("onNativeState('listening')");
     }
 
-    private void restart(long ms) {
+    private void restart(long ms) { restart(ms, true); }
+
+    private void restart(long ms, boolean fresh) {
         web.postDelayed(() -> {
-            if (wantListening) begin();
+            if (wantListening) begin(fresh);
         }, ms);
     }
 
@@ -191,7 +197,7 @@ public class MainActivity extends Activity {
                 js("onNativeSpeech(" + JSONObject.quote(l.get(0)) + ",true)");
             }
             lastPartial = "";
-            if (wantListening) restart(300);
+            if (wantListening) restart(80, false);
             else js("onNativeState('idle')");
         }
 
@@ -205,7 +211,7 @@ public class MainActivity extends Activity {
             lastPartial = "";
             // 6 صمت، 7 ما فهمش: نكمل الاستماع
             if (e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || e == SpeechRecognizer.ERROR_NO_MATCH) {
-                if (wantListening) restart(300);
+                if (wantListening) restart(120, false);
                 else js("onNativeState('idle')");
                 return;
             }
