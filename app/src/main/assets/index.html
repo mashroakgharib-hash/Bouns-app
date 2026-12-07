@@ -236,13 +236,16 @@ function parse(text){
  return{total,items,rest}}
 // البحث بالشبه: مش لازم الاسم كامل، ويتحمل غلطات الصوت
 const nw=e=>{if(!e._w)Object.defineProperty(e,'_w',{value:norm(e.n).split(' '),writable:true,configurable:true,enumerable:false});return e._w};
-const inv=e=>{if(Object.hasOwn(e,'_w'))e._w=null};
-const ph=w=>w.replace(/[صث]/g,'س').replace(/[ذظ]/g,'ز').replace(/ط/g,'ت').replace(/ض/g,'د').replace(/ق/g,'ك').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[ايى]$/,'ي');
+const inv=e=>{if(Object.hasOwn(e,'_w'))e._w=null;FC.m.clear()};
+const FC={a:null,n:-1,m:new Map()};
+const _PH=new Map();const ph=w=>{let v=_PH.get(w);if(v===undefined){v=ph0(w);if(_PH.size>20000)_PH.clear();_PH.set(w,v)}return v};
+const ph0=w=>w.replace(/[صث]/g,'س').replace(/[ذظ]/g,'ز').replace(/ط/g,'ت').replace(/ض/g,'د').replace(/ق/g,'ك').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[ايى]$/,'ي');
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,i)=>i);
  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
 function ws(q,n){if(q===n)return 0;if(ph(q)===ph(n))return 1;if(q.length>=3&&n.startsWith(q))return 1;
  const m=q.length>=8?2:q.length>=4?1:0;return m&&lev(ph(q),ph(n),m)<=m?1:9}
-function find(q,loose){const w=norm(q).split(' ').filter(Boolean),none=[];none.tier=0;if(!w.length)return none;
+function find(q,loose){if(FC.a!==S.emps||FC.n!==S.emps.length){FC.a=S.emps;FC.n=S.emps.length;FC.m.clear()}const ck=(loose?1:0)+norm(q);if(FC.m.has(ck))return FC.m.get(ck);const out=find0(q,loose);if(FC.m.size>300)FC.m.clear();FC.m.set(ck,out);return out}
+function find0(q,loose){const w=norm(q).split(' ').filter(Boolean),none=[];none.tier=0;if(!w.length)return none;
  const run=ordered=>{const res=[];S.emps.forEach((e,i)=>{const p=nw(e),used=new Set();let k=0,sc=0,ok=true;
    for(const x of w){let best=-1,bs=9;for(let j=ordered?k:0;j<p.length;j++){if(!ordered&&used.has(j))continue;const v=ws(x,p[j]);if(v<bs){bs=v;best=j;if(v===0)break}}
     if(best<0){ok=false;break}sc+=bs;used.add(best);if(ordered)k=best+1}
@@ -299,7 +302,7 @@ function fill(seg){
 let RAW='';
 function isQuestion(t){return /(^| )(يعني ايه|يعني اي|معني ايه|معناها ايه|ليه|ازاي|امتي|فين|ايه ده|ايه دا|ايه ده|ايه الي|ايه اللي|هو ايه|مين ده|مش فاهم|فهمني)( |$)/.test(' '+t+' ')}
 function maybeAct(t){const tk=t.split(' ').filter(x=>x&&!FILL.has(x)),v=tk[0];if(!v||v.length<3||/\d/.test(t)||parse(t).items.some(x=>x.amt>0)||find(t).length)return false;
- const cand=new Set();for(const w in VMAP){const mx=v.length<5?1:2;if(Math.abs(w.length-v.length)<=mx&&lev(ph(v),ph(w),mx)<=mx)cand.add(VMAP[w])}if(!cand.size)return false;
+ const cand=new Set();for(const w in VMAP){const mx=v.length<6?1:2;if(v.length<4)return false;if(Math.abs(w.length-v.length)<=mx&&lev(ph(v),ph(w),mx)<=mx)cand.add(VMAP[w])}if(!cand.size)return false;
  const rest=tk.slice(1).join(' ');choices(`تقصد إيه؟ سمعت: «${t}»`,[...cand].slice(0,3).map(a=>({t:ACTN[a],c:'pri',fn:()=>{doAct(a,rest)}})).concat([{t:'لأ، ده اسم',fn:()=>{D.q=t;setName(t);guide()}}]));return true}
 function ingest(text){RAW=text;blockedMsg=false;UNK=[];$('heard').textContent='سمعت: '+text;
  if(teachMode){const m=teachMode;teachMode=false;if(m==='ca'){$('ca').value=text;say('اتكتب الشغل. دوس «أضف الأمر».');return}$('cp').value=text;say('اتكتبت الجملة. اكتب أو قول الشغل وبعدين «أضف الأمر».');return}
@@ -449,11 +452,11 @@ function doAct(act,rest){rest=(rest||'').trim();const only=drop(rest,NOISE);
   case 'undo':$('undo').click();return true;
   case 'dedupe':dedupe();return true}
  return false}
-function fuzzyVerb(v){if(v.length<3)return null;const acts=new Set();for(const w in VMAP){if(Math.abs(w.length-v.length)<=1&&lev(ph(v),ph(w),1)<=1)acts.add(VMAP[w])}return acts.size===1?[...acts][0]:null}
+function fuzzyVerb(v,t){if(v.length<4||(t&&find(t).length))return null;const acts=new Set();for(const w in VMAP){if(Math.abs(w.length-v.length)<=1&&lev(ph(v),ph(w),1)<=1)acts.add(VMAP[w])}return acts.size===1?[...acts][0]:null}
 function intentOf(t){const toks=t.split(' ').filter(Boolean);if(!toks.length)return null;
  if(toks.includes('كشف')&&toks.includes('جديد')||/^(ابدا|ابدأ) من جديد/.test(t))return{act:'new',rest:''};
  const core=toks.filter(w=>!FILL.has(w)),v=core[0];if(!v)return null;
- const act=S.verbs[v]||VMAP[v]||fuzzyVerb(v);if(!act)return null;const rs=core.slice(1);if(rs.length>1&&(rs[0]==='علي'||rs[0]==='عن'))rs.shift();return{act,rest:rs.join(' '),verb:v}}
+ const act=S.verbs[v]||VMAP[v]||fuzzyVerb(v,t);if(!act)return null;const rs=core.slice(1);if(rs.length>1&&(rs[0]==='علي'||rs[0]==='عن'))rs.shift();return{act,rest:rs.join(' '),verb:v}}
 const ACTN={clear:'فضّي الكشف',del:'امسح صف أو كشف',edit:'عدّل مبلغ',open:'افتح الأرشيف',search:'دوّر',approve:'اعتمد الكشف',new:'كشف جديد',file:'افتح ملف الموظفين',emps:'قايمة الموظفين',pend:'المؤجل',export:'نزّل Excel',share:'شارك الكشف',undo:'تراجع',dedupe:'شيل المكرر'};
 function learnedCmd(t){const tk=t.split(' ');let best=null;S.cmds.forEach(c=>{const ct=c.p.split(' ');if(ct.length&&ct.every(w=>tk.includes(w))&&(!best||ct.length>best.ct.length))best={c,ct}});
  return best?{x:best.c.x||'',act:best.c.a,rest:((best.c.r||'')+' '+tk.filter(w=>!best.ct.includes(w)).join(' ')).trim()}:null}
