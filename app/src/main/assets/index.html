@@ -420,10 +420,11 @@ $('pAll').onclick=()=>{let n=0,sk=0;const keep=[];S.pending.forEach(p=>{let i=S.
 const V={clear:'فض فضي فضيلي فضيه افضي افضيلي افض نضف نظف نضفلي نظفلي صفر',del:'امسح امسحلي الغي الغيلي الغاء شيل شيلي اشيل اقطع احذف احذفلي مسح طير ازل ازيل',
  edit:'عدل عدلي غير غيرلي بدل بدللي خلي خليه خليها اجعل صحح صلح',open:'افتح افتحلي فتح هات هاتلي وريني ورني روح اعرض اطلع طلعلي',
  search:'دور دورلي ابحث فتش شوف شوفلي فين مين',approve:'اعتمد اعتمدلي احفظ احفظلي خزن ثبت اعتماد',remember:'افتكر افتكرلي فكرني اجل اجلي اجله'};
+const SYN={share:'مشاركه شارك شاركلي شير شيرلي واتساب واتس ابعت ابعتلي ارسل ارسللي بلوتوث',export:'اكسل اكسيل تصدير نزل نزلي',undo:'تراجع ارجع',dedupe:''},SYNX=new Set('الكشف الملف ملف ده دا علي ع ال واتساب واتس بلوتوث اكسل اكسيل'.split(' ')),SYNM={};
+Object.entries(SYN).forEach(([a,w])=>w.split(' ').filter(Boolean).forEach(x=>SYNM[x]=a));
 const VMAP={};Object.entries(V).forEach(([a,w])=>w.split(' ').forEach(x=>VMAP[x]=a));
 const FILL=new Set('لي ليا بقي طب يعني لو سمحت ممكن عايز عاوز اعمل اعملي انا يا باشا ياباشا اللي دلوقتي كده بس'.split(' '));
 const ARCHW=/(^| )(ارشيف|الارشيف|المحفوظ|المحفوظه|القديم|القديمه|السابق|السابقه|المعتمد|المعتمده)( |$)/;
-const ALLW=/(^| )(كل|كله|الكل|كلها|الصفوف|الاسامي|الاسماء)( |$)/;
 const NOISE=new Set('كشف شيت الكشف الشيت الصفوف اللي في من ال ده دا كل كله الكل كلها اتحفظ اتحفظت اتعمل اتعمد اتسجل المحفوظ المحفوظه ارشيف الارشيف القديم القديمه السابق السابقه المعتمد المعتمده'.split(' '));
 const drop=(x,set)=>norm(x).split(' ').filter(w=>w&&!set.has(w)).join(' ');
 const clearRows=()=>{S.rows=[];resetDraft();save();render();say('اتفضّى الكشف')};
@@ -452,10 +453,11 @@ function doAct(act,rest){rest=(rest||'').trim();const only=drop(rest,NOISE);
   case 'undo':$('undo').click();return true;
   case 'dedupe':dedupe();return true}
  return false}
-function fuzzyVerb(v,t){if(v.length<4||(t&&find(t).length))return null;const acts=new Set();for(const w in VMAP){if(Math.abs(w.length-v.length)<=1&&lev(ph(v),ph(w),1)<=1)acts.add(VMAP[w])}return acts.size===1?[...acts][0]:null}
+function fuzzyVerb(v,t){if(v.length<4||(t&&(find(t,true).length||parse(t).items.some(x=>x.amt>0))))return null;const acts=new Set();for(const w in VMAP){if(Math.abs(w.length-v.length)<=1&&lev(ph(v),ph(w),1)<=1)acts.add(VMAP[w])}return acts.size===1?[...acts][0]:null}
 function intentOf(t){const toks=t.split(' ').filter(Boolean);if(!toks.length)return null;
  if(toks.includes('كشف')&&toks.includes('جديد')||/^(ابدا|ابدأ) من جديد/.test(t))return{act:'new',rest:''};
  const core=toks.filter(w=>!FILL.has(w)),v=core[0];if(!v)return null;
+ if(SYNM[v]&&core.slice(1).every(w=>SYNX.has(w)||SYNM[w]))return{act:SYNM[v],rest:'',verb:v};
  const act=S.verbs[v]||VMAP[v]||fuzzyVerb(v,t);if(!act)return null;const rs=core.slice(1);if(rs.length>1&&(rs[0]==='علي'||rs[0]==='عن'))rs.shift();return{act,rest:rs.join(' '),verb:v}}
 const ACTN={clear:'فضّي الكشف',del:'امسح صف أو كشف',edit:'عدّل مبلغ',open:'افتح الأرشيف',search:'دوّر',approve:'اعتمد الكشف',new:'كشف جديد',file:'افتح ملف الموظفين',emps:'قايمة الموظفين',pend:'المؤجل',export:'نزّل Excel',share:'شارك الكشف',undo:'تراجع',dedupe:'شيل المكرر'};
 function learnedCmd(t){const tk=t.split(' ');let best=null;S.cmds.forEach(c=>{const ct=c.p.split(' ');if(ct.length&&ct.every(w=>tk.includes(w))&&(!best||ct.length>best.ct.length))best={c,ct}});
@@ -476,7 +478,11 @@ let SNAP=null,NOLEARN=false;
 function dedupe(){const seen=new Set(),keep=[],drop=[];S.rows.forEach(x=>{if(x.i!==null&&seen.has(x.i))drop.push(x);else{if(x.i!==null)seen.add(x.i);keep.push(x)}});
  if(!drop.length){say('مفيش صفوف مكررة');return}
  choices(`هتمسح ${ar(drop.length)} صف مكرر وتسيب أول صف لكل موظف؟`,[{t:`✔ تمام، امسح ${ar(drop.length)}`,c:'pri',fn:()=>{SNAP=JSON.parse(JSON.stringify(S.rows));S.rows=keep;save();render();say(`اتمسح ${ar(drop.length)} صف مكرر. «تراجع» يرجّعهم.`)}},{t:'إلغاء',fn:()=>say('اتلغى')}],true)}
-function runX(text){const steps=text.split(/\s+(?:وبعدين|وبعد كده|وبعدها|بعد كده|ثم)\s+/).map(x=>x.trim()).filter(Boolean);NOLEARN=true;try{steps.forEach(st=>ingest(st))}finally{NOLEARN=false}}
+function actFromText(st){const n=norm(latin(st)).trim();if(!n)return null;const h=intentOf(n);if(h)return h;
+ for(const k in ACTN){const l=norm(ACTN[k]);if(n===l||(n.length>=3&&(l.includes(n)||n.includes(l))))return{act:k,rest:''}}return null}
+function runX(text){const steps=text.split(/\s+(?:وبعدين|وبعد كده|وبعدها|بعد كده|ثم)\s+/).map(x=>x.trim()).filter(Boolean);NOLEARN=true;
+ try{for(const st of steps){const h=actFromText(st);if(h&&doAct(h.act,h.rest))continue;ingest(st);
+  if(ACT&&/^(مش لاقي|تقصد)/.test(ACT.msg)){ACT=null;UNK=[];resetDraft();say(`الشغل «${st}» ما فهمتوش. غيّره في أوامري (مثلًا: شارك الكشف).`,true);break}}}finally{NOLEARN=false}}
 let teachMode=false;
 $('teachX').onclick=()=>{teachMode='ca';say('قول الشغل دلوقتي…');if(!$('mic').hidden&&$('mic').textContent.includes('اتكلم'))$('mic').click()};
 $('teachBtn').onclick=()=>{teachMode=true;say('قول الجملة دلوقتي…');if(!$('mic').hidden&&$('mic').textContent.includes('اتكلم'))$('mic').click()};
@@ -573,7 +579,6 @@ $('esearch').oninput=()=>{epos=0;renderEmps()};
 $('eadd').onclick=()=>{const n=$('en').value.trim(),d=$('ed').value.trim(),id=idStr($('ei').value);
  if(!n){say('اكتب اسم الموظف',true);return}if(id&&S.emps.some(e=>e.id===id)){say('الرقم القومي ده موجود قبل كده',true);return}
  S.emps.push({n,d,id});$('en').value=$('ed').value=$('ei').value='';save();render();renderEmps();say(`اتضاف الموظف ${n}`+(/^\d{14}$/.test(id)?'':' (راجع الرقم القومي، لازم 14 رقم)'))};
-function twice(b,fn){const label=b.textContent;b.onclick=()=>{if(b.textContent===label){b.textContent='دوس تاني للتأكيد';return}b.textContent=label;fn();save();render()}}
 $('wipe').onclick=()=>{S={emps:[],rows:[],total:0,learn:S.learn||{},verbs:S.verbs||{},cmds:S.cmds||[],archive:S.archive||[],pending:S.pending||[],title:'',curId:null};resetDraft();$('file').value='';$('cmd').value='';try{localStorage.removeItem('bonusApp2')}catch(e){}render();$('fileMsg').textContent='';$('setup').open=true;say('اتمسح كل حاجة. افتح شيت الموظفين من الأول.')};
 // المايك: تطبيق أندرويد (بيعيد التشغيل لوحده)، أو خدمة المتصفح
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micErr=false;
