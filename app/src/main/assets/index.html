@@ -22,10 +22,11 @@ tr.amb td{background:var(--warn)}
 td input,td select{width:100%;padding:5px}td input.amt{min-width:0;padding:4px 2px;text-align:center;font-variant-numeric:tabular-nums}
 td button{padding:0 6px;color:var(--bad);border:0;background:none;display:block;margin:2px auto 0}
 .empty{padding:16px;text-align:center;color:var(--mute)}
+#scan{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding-bottom:90px}#scan .ph{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--card);position:sticky;top:0}#scMsg{padding:8px 12px;font-size:.85rem;color:#6b756f}.scr{display:flex;gap:6px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}.scr input{min-width:0;padding:10px;font-size:1rem}.scr .n{flex:2}.scr .a{flex:1;text-align:center}.scr .ok{color:#0a7a55}.scr .q{color:#c47a00;font-weight:700}.scr .x{color:var(--bad);flex:0 0 auto}.scbar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px;background:var(--card);border-top:1px solid var(--line)}.scbar button{width:100%;min-height:48px}
 footer{position:fixed;z-index:40;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
 .bar{display:flex;gap:6px}.bar>*{flex:1;min-height:46px}.bar #mic{flex:1.6;font-size:1.05rem}
 #msg{min-height:1.4em;font-size:.9rem}.draft{display:flex;gap:6px}.draft input{min-width:0}#dName{flex:3}#dAmt{flex:1.2;text-align:center}#cands{display:flex;flex-wrap:wrap;gap:6px;max-height:24vh;overflow:auto}#cands:empty{display:none}#cands button{flex:1 1 44%;text-align:right;background:#fff;border:1.5px solid var(--acc);border-radius:10px;padding:7px 10px;font:inherit;font-size:.86rem;line-height:1.3}#cx{position:absolute;top:-46px;right:12px;z-index:41;background:#fff;color:var(--bad);border:1.5px solid var(--bad);border-radius:22px;padding:8px 18px;font-weight:700;box-shadow:0 2px 8px #0003}#cands input{flex:1 1 100%}tr.free td{background:#eef5ff}td.n input{margin-bottom:3px}#cands button small{display:block}#dInfo{font-size:.8rem;color:var(--mute);min-height:1.3em;overflow-wrap:anywhere}#msg{font-size:.9rem}.bad{color:var(--bad);font-weight:700}small{color:var(--mute)}
-#cmd{width:100%;font-size:1.1rem;padding:12px}.erow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.erow input{width:100%}.erow button{color:var(--bad);align-self:flex-start}.crow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.crow button{color:var(--bad);align-self:flex-start}#cands input{padding:10px;font-size:1rem}
+.trow{display:flex;gap:6px}#cmd{flex:2;min-width:0;font-size:1.05rem;padding:12px}#amt{flex:1;min-width:0;font-size:1.05rem;padding:12px;text-align:center}#go{flex:0 0 auto;min-height:46px;padding:0 14px}body.typing .bar,body.typing #heard,body.typing #dInfo{display:none}.erow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.erow input{width:100%}.erow button{color:var(--bad);align-self:flex-start}.crow{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.crow button{color:var(--bad);align-self:flex-start}#cands input{padding:10px;font-size:1rem}
 .tools{display:flex;flex-direction:column;gap:8px}#title{font-weight:700;font-size:1.05rem;text-align:center;padding:10px;background:var(--card)}.trow{display:flex;gap:8px}.trow button{flex:1;padding:11px 6px;font-weight:700}
 .aitem{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:#fafcfb}.aitem b{display:block}.aitem .brow{display:flex;gap:6px;margin-top:8px}.aitem .brow button{flex:1;padding:8px 4px;font-size:.88rem}.aitem .brow .del{color:var(--bad)}
 #menu{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;padding:12px 12px 300px}#menu[hidden]{display:none}#menu details{margin-bottom:8px}
@@ -42,8 +43,9 @@ footer{position:fixed;z-index:40;bottom:0;left:0;right:0;background:var(--card);
 <div class="empty" id="auth" style="padding:8px 0 0"></div>
 </div>
 <footer><div id="heard" style="font-size:.76rem;color:#8a948f"></div><div id="msg" role="status">دوس 🎤 اتكلم (أو مايك الكيبورد) وقول: أحمد محمد حسن ١٠٠٠</div><div id="dInfo"></div><div id="cands"></div><button id="cx" type="button" hidden aria-label="قفل">✕ قفل</button>
-<input id="cmd" aria-label="الاسم والمبلغ" placeholder="قول: أحمد محمد حسن ١٠٠٠" autocomplete="off" enterkeyhint="done">
-<div class="bar"><button id="mic" class="pri">🎤 اتكلم</button><button id="undo">تراجع</button><button id="xl" class="pri">Excel</button><button id="sh" class="pri">📤 مشاركة</button></div></footer>
+<div class="trow"><input id="cmd" aria-label="الاسم" placeholder="الاسم (أو قول: أحمد حسن ١٠٠٠)" autocomplete="off" enterkeyhint="next"><input id="amt" aria-label="المبلغ" placeholder="المبلغ" inputmode="numeric" autocomplete="off" enterkeyhint="done"><button id="go" type="button" class="pri">✓ إضافة</button></div>
+<div class="bar"><button id="mic" class="pri">🎤 اتكلم</button><button id="undo">تراجع</button><button id="cam" aria-label="تصوير جدول" style="flex:.55">📷</button><button id="xl" class="pri">Excel</button><button id="sh" class="pri">📤 مشاركة</button></div></footer>
+<div id="scan" hidden><div class="ph"><b>📷 الجدول اللي اتقرا</b><button id="scX">✕ إلغاء</button></div><div id="scMsg" role="status"></div><div id="scList"></div><div class="scbar"><button id="scAdd" class="pri">إضافة للكشف</button></div></div>
 <div id="menu" hidden><div class="ph"><b>القايمة</b><span class="logoM"></span><button id="menuX">✕ رجوع للكشف</button></div><div class="wrap" style="padding:0"><details id="setup" open><summary id="sumEmp">فتح ملف</summary><div class="form">
 <small>اختار أي ملف Excel: شيت الموظفين (الاسم، الإدارة، الرقم القومي)، أو كشف نزّلته من البرنامج قبل كده (فيه المبلغ). البرنامج بيعرف نوعه لوحده.</small>
 <input type="file" id="file" aria-label="شيت الموظفين"><div id="fileMsg" role="status"></div>
@@ -488,10 +490,15 @@ function command(t){let m;
 $('appr').onclick=approve;$('newS').onclick=newSheet;$('asearch').oninput=renderArch;$('archBox').addEventListener('toggle',()=>{if($('archBox').open)renderArch()});
 $('title').onchange=()=>{S.title=$('title').value.trim();save()};
 let tm=null;
-function run(keep){clearTimeout(tm);const v=$('cmd').value;if(!v.trim())return;$('cmd').value='';ingest(v);if(keep===true)$('cmd').focus()}
-$('cmd').addEventListener('input',()=>{clearTimeout(tm);const t=norm(latin($('cmd').value));tm=setTimeout(()=>run(true),/(\d|الف|الالف|الاف|الفين|تلاف|ميه|ميتين|ميتين|خمسميه|نص|نفسه|المبلغ)\s*$/.test(t)?300:800)});
-$('cmd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run(true)}});
-$('cmd').addEventListener('blur',run);
+function run(keep){clearTimeout(tm);const n=$('cmd').value.trim(),a=$('amt').value.trim();if(!n&&!a)return;const v=(n+' '+a).trim();$('cmd').value='';$('amt').value='';ingest(v);if(keep===true)$('cmd').focus()}
+$('cmd').addEventListener('input',()=>{clearTimeout(tm);const t=norm(latin($('cmd').value));if(/\d|(^| )(الف|الاف|الفين|ميه|ميتين|خمسميه)( |$)/.test(t))tm=setTimeout(()=>run(true),/(\d|الف|الالف|الاف|الفين|تلاف|ميه|ميتين|خمسميه)\s*$/.test(t)?500:1200)});
+$('cmd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('amt').value.trim()&&/[0-9٠-٩]/.test($('cmd').value)===false&&$('cmd').value.trim()){$('amt').focus()}else run(true)}});
+$('amt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run(true)}});
+$('go').onclick=()=>run(true);
+{const ft=document.querySelector('footer'),fit=()=>{document.body.style.paddingBottom=(ft.offsetHeight+12)+'px'};
+['cmd','amt'].forEach(i=>{$(i).addEventListener('focus',()=>{document.body.classList.add('typing');fit()});$(i).addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('cmd')&&document.activeElement!==$('amt')){document.body.classList.remove('typing');fit()}},150))});
+if(window.ResizeObserver)new ResizeObserver(fit).observe(ft);fit()}
+$('cmd').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('amt')&&document.activeElement!==$('go'))run()},200));
 $('undo').onclick=()=>{if(SNAP){S.rows=SNAP;SNAP=null;save();render();say('اتسترجع الصفوف');return}if(S.rows.length){S.rows.pop();save();render();say('اتمسح آخر صف')}};
 function el(t,txt,c){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
 function render(scroll){
@@ -586,4 +593,29 @@ function showLock(){const d=devId(),o=document.createElement('div');o.className=
 document.querySelectorAll('#auth').forEach(e=>e.innerHTML=logoSVG(110));document.querySelectorAll('.logoM').forEach(e=>e.innerHTML=logoSVG(110));document.querySelectorAll('.logoT').forEach(e=>e.innerHTML=logoSVG(150));
 if(!lockOK())showLock();
 render();renderArch();renderPend();if(!S.emps.length)openMenu('setup');else{$('setup').open=false}
+
+// ===== تصوير جدول =====
+const HDR=/^(الاسم|الادار[هة]|المبلغ|الرقم|القومي|الاجمالي|الإجمالي|م|كشف|مكاف[أا][هة]?|توقيع)$/;
+function parseOcr(text){const out=[];String(text||'').split(/\n+/).forEach(raw=>{let ln=latin(raw).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/\d{12,16}/g,' ').replace(/[|_\[\]{}()<>«»'"`~=+*\\\/:;؛]/g,' ');
+  const nums=(ln.match(/\d[\d,.]*/g)||[]).map(x=>+x.replace(/[,.]/g,'')).filter(x=>x>0&&x<10000000);
+  const words=(ln.match(/[ء-ي]{2,}/g)||[]).map(w=>norm(w)).filter(w=>w&&!HDR.test(w));
+  if(!words.length)return;const amt=nums.length?(nums.length>1?Math.max(...nums):nums[0]):0;
+  let i=-1,sure=false;
+  for(let len=Math.min(words.length,5);len>=2&&i<0;len--)for(let st=0;st+len<=words.length&&i<0;st++){const r=find(words.slice(st,st+len).join(' '));if(r.length===1){i=r[0];sure=true}}
+  if(i<0){const r=find(words.join(' '),true);if(r.length){i=r[0]}}
+  if(i<0&&!amt)return;out.push({q:words.join(' '),i,sure,amt})});return out}
+function scRow(r){const d=el('div',null,'scr'),n=el('input'),a=el('input'),st=el('span'),x=el('button','✕','x');n.className='n';a.className='a';a.inputMode='numeric';a.placeholder='المبلغ';
+  n.value=r.i>=0?S.emps[r.i].n:r.q;a.value=r.amt||'';d.r=r;
+  const mark=()=>{st.textContent=d.r.i>=0&&d.r.sure?'✓':'؟';st.className=d.r.i>=0&&d.r.sure?'ok':'q'};
+  n.onchange=()=>{const c=find(n.value);if(c.length===1){d.r.i=c[0];d.r.sure=true;n.value=S.emps[c[0]].n}else{d.r.i=-1;d.r.sure=false;d.r.q=n.value}mark()};
+  a.oninput=()=>{d.r.amt=+latin(a.value).replace(/\D/g,'')||0};x.onclick=()=>d.remove();mark();d.append(n,a,st,x);return d}
+function showScan(rows){const L=$('scList');L.textContent='';rows.forEach(r=>L.append(scRow(r)));const nSure=rows.filter(r=>r.i>=0&&r.sure).length;
+  $('scMsg').textContent=rows.length?`اتقرا ${ar(rows.length)} سطر، ${ar(nSure)} منهم اتعرفوا على موظفين (✓). راجع اللي عليه ؟ وعدّل أي اسم أو مبلغ قبل الإضافة.`:'ما قدرتش أقرا أسطر. صوّر تاني من قريب وإضاءة كويسة.';$('scAdd').hidden=!rows.length;$('scan').hidden=false}
+window.onOcr=t=>{$('cam').disabled=false;$('cam').textContent='📷';showScan(parseOcr(t))};
+window.onOcrErr=m=>{$('cam').disabled=false;$('cam').textContent='📷';say(m,true)};
+$('cam').onclick=()=>{if(!(window.Android&&Android.scanPhoto)){say('التصوير شغال في تطبيق الموبايل بس.',true);return}if(!S.emps.length){say('ارفع شيت الموظفين الأول',true);openMenu('setup');return}$('cam').disabled=true;$('cam').textContent='⏳';say('بقرا الصورة… ممكن تاخد نص دقيقة.');Android.scanPhoto()};
+$('scX').onclick=()=>{$('scan').hidden=true};
+$('scAdd').onclick=()=>{let n=0,dup=0,over=0;[...$('scList').children].forEach(d=>{const r=d.r;if(!r||!(r.amt>0))return;if(r.amt>room()){over++;return}
+  if(r.i>=0){if(S.rows.some(x=>x.i===r.i)){dup++;return}S.rows.push({q:S.emps[r.i].n,i:r.i,amt:r.amt,fz:false})}else S.rows.push({q:r.q,i:null,d:'',amt:r.amt,fz:false});n++});
+  save();render(true);$('scan').hidden=true;say(`اتضاف ${ar(n)} صف`+(dup?` — ${ar(dup)} موجودين قبل كده`:'')+(over?` — ${ar(over)} هيعدّوا الإجمالي فاتسابوا`:''))};
 </script></body></html>
