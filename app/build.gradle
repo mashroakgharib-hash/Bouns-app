@@ -1,22 +1,33 @@
-plugins {
-    id 'com.android.application'
-}
-
+plugins { id 'com.android.application' }
 android {
     namespace 'com.example.bonus'
     compileSdk 34
-
     defaultConfig {
-        applicationId "com.example.bonus"
-        minSdk 21
+        applicationId 'com.example.bonus'
+        minSdk 29
         targetSdk 34
         versionCode 1
-        versionName "1.0"
+        versionName '1.0'
     }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'cz.adaptech.tesseract4android:tesseract4android:4.7.0'
+}
 
-    buildTypes {
-        release {
-            minifyEnabled false
+tasks.register('downloadTessdata') {
+    doLast {
+        def dir = file('src/main/assets/tessdata')
+        dir.mkdirs()
+        ['ara', 'eng'].each { l ->
+            def f = new File(dir, l + '.traineddata')
+            if (!f.exists() || f.length() < 1000) {
+                new URL("https://github.com/tesseract-ocr/tessdata_fast/raw/main/${l}.traineddata").withInputStream { i -> f.withOutputStream { o -> o << i } }
+            }
         }
     }
 }
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'downloadTessdata' }
