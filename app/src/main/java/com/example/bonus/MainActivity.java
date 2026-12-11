@@ -23,12 +23,22 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
+import com.googlecode.tesseract.android.TessBaseAPI;
 import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     private static final int REQ_FILE = 1;
     private static final int REQ_MIC = 2;
+    private static final int REQ_SCAN = 3;
+    private Uri camUri;
 
     private WebView web;
     private ValueCallback<Uri[]> chooser;
@@ -73,6 +83,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_SCAN) {
+            if (res != Activity.RESULT_OK) { js("onOcrErr('اتلغى التصوير')"); return; }
+            Uri u = (data != null && data.getData() != null) ? data.getData() : camUri;
+            if (u == null) { js("onOcrErr('ما لقيتش الصورة')"); return; }
+            final Uri uu = u;
+            new Thread(() -> runOcr(uu)).start();
+            return;
+        }
         if (req == REQ_FILE && chooser != null) {
             chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             chooser = null;
@@ -244,7 +262,82 @@ public class MainActivity extends Activity {
         }
     };
 
+    private Bitmap loadBitmap(Uri u) throws Exception {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(u)) { BitmapFactory.decodeStream(in, null, o); }
+        int sample = 1;
+        while (Math.max(o.outWidth, o.outHeight) / sample > 2600) sample *= 2;
+        BitmapFactory.Options o2 = new BitmapFactory.Options();
+        o2.inSampleSize = sample;
+        Bitmap bm;
+        try (InputStream in = getContentResolver().openInputStream(u)) { bm = BitmapFactory.decodeStream(in, null, o2); }
+        int rot = 0;
+        try (InputStream in = getContentResolver().openInputStream(u)) {
+            int ori = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
+            if (ori == 6) rot = 90; else if (ori == 3) rot = 180; else if (ori == 8) rot = 270;
+        } catch (Exception ignored) { }
+        if (rot != 0 && bm != null) {
+            Matrix m = new Matrix();
+            m.postRotate(rot);
+            bm = Bitmap.createBitmap(bm, 0, 0, bm.getWidth(), bm.getHeight(), m, true);
+        }
+        return bm;
+    }
+
+    private void runOcr(Uri u) {
+        try {
+            File dir = new File(getFilesDir(), "tessdata");
+            dir.mkdirs();
+            String[] langs = {"ara", "eng"};
+            for (String l : langs) {
+                File f = new File(dir, l + ".traineddata");
+                if (!f.exists() || f.length() < 1000) {
+                    try (InputStream in = getAssets().open("tessdata/" + l + ".traineddata");
+                         FileOutputStream out = new FileOutputStream(f)) {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                }
+            }
+            Bitmap bm = loadBitmap(u);
+            if (bm == null) { js("onOcrErr('الصورة مش مفهومة')"); return; }
+            TessBaseAPI api = new TessBaseAPI();
+            if (!api.init(getFilesDir().getAbsolutePath(), "ara+eng")) { api.recycle(); js("onOcrErr('محرك القراءة ما اشتغلش')"); return; }
+            api.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO);
+            api.setImage(bm);
+            String text = api.getUTF8Text();
+            api.recycle();
+            js("onOcr(" + JSONObject.quote(text == null ? "" : text) + ")");
+        } catch (Throwable t) {
+            js("onOcrErr(" + JSONObject.quote("مش قادر أقرا الصورة: " + t.getClass().getSimpleName()) + ")");
+        }
+    }
+
+    private void startScan() {
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Images.Media.DISPLAY_NAME, "scan_" + System.currentTimeMillis() + ".jpg");
+            cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            camUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            cam.putExtra(MediaStore.EXTRA_OUTPUT, camUri);
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+            pick.setType("image/*");
+            Intent ch = Intent.createChooser(pick, "صوّر الجدول أو اختار صورة");
+            ch.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
+            startActivityForResult(ch, REQ_SCAN);
+        } catch (Exception e) {
+            js("onOcrErr('الكاميرا ما فتحتش')");
+        }
+    }
+
     private class Bridge {
+        @JavascriptInterface
+        public void scanPhoto() {
+            runOnUiThread(() -> startScan());
+        }
         @JavascriptInterface
         public void startListening() {
             runOnUiThread(() -> {
