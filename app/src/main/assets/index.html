@@ -599,17 +599,35 @@ const HDR=/^(الاسم|الادار[هة]|المبلغ|الرقم|القومي|
 function matchName(words,lineDept){let i=-1,sure=false,cand=[];
   for(let len=Math.min(words.length,5);len>=2&&i<0;len--)for(let st=0;st+len<=words.length&&i<0;st++){const r=find(words.slice(st,st+len).join(' '));if(r.length===1){i=r[0];sure=true}else if(r.length>1&&!cand.length)cand=r}
   if(i<0&&cand.length>1){const dw=words.map(w=>norm(w));const f=cand.filter(c=>norm(S.emps[c].d||'').split(' ').some(x=>x.length>2&&dw.some(w=>ws(w,x)<=1)));if(f.length===1){i=f[0];sure=true}else i=cand[0]}
+  if(i<0){const u=[];words.filter(w=>w.length>=5).forEach(w=>{const r=find(w);if(r.length===1)u.push(r[0])});if(u.length&&u.every(x=>x===u[0]))i=u[0]}
   if(i<0){const r=find(words.join(' '),true);if(r.length)i=r[0]}
   if(i<0&&words.join('').length>5){const r=nearest(words.join(' '),1);if(r&&r.length)i=r[0]}
   return{i,sure}}
 function mkRows(lines){const out=[];lines.forEach(L=>{const words=L.words.filter(w=>w&&!HDR.test(w));if(!words.length)return;const amt=L.amt||0;const m=matchName(words);
-  if(m.i<0&&!amt)return;out.push({q:words.join(' '),i:m.i,sure:m.sure,amt})});const am=out.map(r=>r.amt).filter(x=>x>0).sort((p,q)=>p-q),md=am[am.length>>1]||0;if(am.length>=4)out.forEach(r=>{if(r.amt>md*4)r.sure=false});return out}
+  if(m.i<0&&!amt)return;out.push({q:words.join(' '),i:m.i,sure:m.sure,amt})});const am=out.map(r=>r.amt).filter(x=>x>0).sort((p,q)=>p-q),md=am[am.length>>1]||0;if(am.length>=4)out.forEach(r=>{if(r.amt>md*4)r.sure=false});out.forEach(r=>{if(r.amt>0&&r.amt<100)r.sure=false});return out}
 function parseOcr(text){const lines=[];String(text||'').split(/\n+/).forEach(raw=>{let ln=latin(raw).replace(/\d{12,16}/g,' ').replace(/[|_\[\]{}()<>«»'"`~=+*\\\/:;؛]/g,' ');
   const nums=(ln.match(/\d[\d,.]*/g)||[]).map(x=>+x.replace(/[,.]/g,'')).filter(x=>x>0&&x<10000000);
   lines.push({words:(ln.match(/[ء-ي]{2,}/g)||[]).map(w=>norm(w)),amt:nums.length?(nums.length>1?Math.max(...nums):nums[0]):0})});return mkRows(lines)}
 function hocrBoxes(h,sel){const d=new DOMParser().parseFromString(h||'','text/html');return[...d.querySelectorAll(sel)].map(e=>{const m=/bbox (\d+) (\d+) (\d+) (\d+)/.exec(e.getAttribute('title')||'');return m?{x0:+m[1],y0:+m[2],x1:+m[3],y1:+m[4],t:(e.textContent||'').replace(/\s+/g,' ').trim(),e}:null}).filter(Boolean)}
 function parseOcr2(hA,hB){const WA=hocrBoxes(hA,'.ocrx_word'),WB=hocrBoxes(hB,'.ocrx_word').filter(w=>/^\d+$/.test(latin(w.t))&&w.t.length<10);
-  if(!WA.length)return[];const hs=WA.map(w=>w.y1-w.y0).sort((p,q)=>p-q),mh=hs[hs.length>>1]||20;
+  if(!WA.length)return[];const cx=w=>(w.x0+w.x1)/2,cyf=w=>(w.y0+w.y1)/2,nt=w=>norm(latin(w.t));
+  const H={n:null,d:null,a:null};WA.forEach(w=>{const t=nt(w);if(!H.n&&/^الاسم$/.test(t))H.n=w;else if(!H.d&&/^الادار/.test(t))H.d=w;else if(!H.a&&(/^المب/.test(t)||ws(t,'المبلغ')<=1))H.a=w});
+  if(!H.n||!H.a)return parseOcr2Old(WA,WB);
+  const hc=[['n',cx(H.n)],['a',cx(H.a)]];if(H.d)hc.push(['d',cx(H.d)]);hc.sort((p,q)=>p[1]-q[1]);
+  const colOf=x=>{let k=hc[0][0];for(let i=1;i<hc.length;i++)if(x>(hc[i-1][1]+hc[i][1])/2)k=hc[i][0];return k};
+  const top=Math.max(...[H.n,H.a,H.d].filter(Boolean).map(w=>w.y1)),hh0=Math.max(10,H.n.y1-H.n.y0);
+  let stop=1e9;WA.forEach(w=>{if(w.y0>top&&/^الاجمال/.test(nt(w)))stop=Math.min(stop,w.y0-2)});
+  const nm=WA.filter(w=>w.y0>top-2&&w.y1<stop&&colOf(cx(w))==='n'&&/[ء-ي]{2}/.test(w.t));
+  const am=WB.filter(w=>w.y0>top-2&&w.y1<stop&&colOf(cx(w))==='a');
+  const amA=WA.filter(w=>w.y0>top-2&&w.y1<stop&&colOf(cx(w))==='a'&&/^\d+$/.test(latin(w.t)));
+  const hs=nm.map(w=>w.y1-w.y0).sort((p,q)=>p-q),hh=Math.max(10,Math.min(hs.length?hs[hs.length>>1]:hh0,hh0));
+  const anc=[];[...am.slice().sort((p,q)=>cyf(p)-cyf(q)),...amA.slice().sort((p,q)=>cyf(p)-cyf(q))].forEach(w=>{if(!anc.some(x=>Math.abs(x.cy-cyf(w))<hh*.9))anc.push({cy:cyf(w),amt:+latin(w.t)||0,w:[]})});
+  anc.sort((p,q)=>p.cy-q.cy);const gp=[];for(let i=1;i<anc.length;i++)gp.push(anc[i].cy-anc[i-1].cy);gp.sort((p,q)=>p-q);const pitch=gp.length?gp[gp.length>>1]:hh*3,tol=pitch*.55;
+  const rows=anc,extra=[];
+  nm.forEach(w=>{let best=null,bd=1e9;rows.forEach(r=>{const d=Math.abs(cyf(w)-r.cy);if(d<bd){bd=d;best=r}});if(best&&bd<=tol)best.w.push(w);else{const e=extra[extra.length-1];extra.push({cy:cyf(w),amt:0,w:[w]})}});
+  const lines=[...rows,...extra].filter(r=>r.w.length).sort((p,q)=>p.cy-q.cy).map(r=>{r.w.sort((p,q)=>q.x1-p.x1);return{words:r.w.map(x=>norm(latin(x.t))).filter(x=>x.length>1&&!HDR.test(x)),amt:r.amt}});
+  return mkRows(lines)}
+function parseOcr2Old(WA,WB){  if(!WA.length)return[];const hs=WA.map(w=>w.y1-w.y0).sort((p,q)=>p-q),mh=hs[hs.length>>1]||20;
   const all=WA.map(w=>({...w,cy:(w.y0+w.y1)/2})).sort((p,q)=>p.cy-q.cy),rows=[];
   all.forEach(w=>{const r=rows[rows.length-1];if(r&&Math.abs(w.cy-r.cy)<=mh*.7){r.w.push(w);r.cy=r.w.reduce((t,x)=>t+x.cy,0)/r.w.length}else rows.push({cy:w.cy,w:[w]})});
   const NT=new Set(),DT=new Set();S.emps.forEach(e=>{String(norm(e.n)).split(' ').forEach(x=>NT.add(x))});S.emps.forEach(e=>{String(norm(e.d||'')).split(' ').forEach(x=>{if(x.length>2&&!NT.has(x))DT.add(x)})});
