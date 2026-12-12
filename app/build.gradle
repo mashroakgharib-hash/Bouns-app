@@ -22,10 +22,10 @@ tasks.register('downloadTessdata') {
     doLast {
         def dir = file('src/main/assets/tessdata')
         dir.mkdirs()
-        ['ara', 'eng'].each { l ->
+        [ara: 'tessdata_best', eng: 'tessdata_fast'].each { l, repo ->
             def f = new File(dir, l + '.traineddata')
             if (!f.exists() || f.length() < 1000) {
-                new URL("https://github.com/tesseract-ocr/tessdata_fast/raw/main/${l}.traineddata").withInputStream { i -> f.withOutputStream { o -> o << i } }
+                new URL("https://github.com/tesseract-ocr/${repo}/raw/main/${l}.traineddata").withInputStream { i -> f.withOutputStream { o -> o << i } }
             }
         }
     }
