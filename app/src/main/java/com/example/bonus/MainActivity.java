@@ -21,6 +21,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -39,6 +40,7 @@ public class MainActivity extends Activity {
     private static final int REQ_MIC = 2;
     private static final int REQ_SCAN = 3;
     private Uri camUri;
+    private Bitmap lastBin;
 
     private WebView web;
     private ValueCallback<Uri[]> chooser;
@@ -360,6 +362,7 @@ public class MainActivity extends Activity {
             if (bm == null) { js("onOcrErr('الصورة مش مفهومة')"); return; }
             Bitmap bin = binarize(bm);
             bm.recycle();
+            lastBin = bin;
             TessBaseAPI a = new TessBaseAPI();
             if (!a.init(getFilesDir().getAbsolutePath(), "ara+eng")) { a.recycle(); js("onOcrErr('محرك القراءة ما اشتغلش')"); return; }
             a.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK);
@@ -378,6 +381,33 @@ public class MainActivity extends Activity {
             js("onOcr2(" + JSONObject.quote(hA == null ? "" : hA) + "," + JSONObject.quote(hB == null ? "" : hB) + ")");
         } catch (Throwable t) {
             js("onOcrErr(" + JSONObject.quote("مش قادر أقرا الصورة: " + t.getClass().getSimpleName()) + ")");
+        }
+    }
+
+    private String ocrRect(Bitmap bin, JSONArray r, String lang) throws Exception {
+        int x0 = Math.max(0, r.getInt(0)), y0 = Math.max(0, r.getInt(1));
+        int x1 = Math.min(bin.getWidth(), r.getInt(2)), y1 = Math.min(bin.getHeight(), r.getInt(3));
+        if (x1 - x0 < 20 || y1 - y0 < 20) return "";
+        Bitmap c = Bitmap.createBitmap(bin, x0, y0, x1 - x0, y1 - y0);
+        TessBaseAPI t = new TessBaseAPI();
+        if (!t.init(getFilesDir().getAbsolutePath(), lang)) { t.recycle(); return ""; }
+        t.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK);
+        t.setImage(c);
+        String h = t.getHOCRText(0);
+        t.recycle();
+        return h == null ? "" : h;
+    }
+
+    private void runStrips(String json) {
+        try {
+            if (lastBin == null) { js("onOcrErr('الصورة اتمسحت، صوّر تاني')"); return; }
+            JSONObject o = new JSONObject(json);
+            JSONArray n = o.getJSONArray("n"), a = o.getJSONArray("a");
+            String hN = ocrRect(lastBin, n, "ara");
+            String hA = ocrRect(lastBin, a, "ara+eng");
+            js("onOcr3(" + JSONObject.quote(hN) + "," + JSONObject.quote(hA) + "," + Math.max(0, n.getInt(0)) + "," + Math.max(0, n.getInt(1)) + "," + Math.max(0, a.getInt(0)) + "," + Math.max(0, a.getInt(1)) + ")");
+        } catch (Throwable t) {
+            js("onOcrErr(" + JSONObject.quote("مش قادر أقرا الأعمدة: " + t.getClass().getSimpleName()) + ")");
         }
     }
 
@@ -400,6 +430,11 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public void ocrStrips(String json) {
+            new Thread(() -> runStrips(json)).start();
+        }
+
         @JavascriptInterface
         public void scanPhoto() {
             runOnUiThread(() -> startScan());
