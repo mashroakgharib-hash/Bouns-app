@@ -285,31 +285,75 @@ public class MainActivity extends Activity {
         return bm;
     }
 
+    private Bitmap binarize(Bitmap src) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        int[] g = new int[w * h];
+        for (int i = 0; i < px.length; i++) {
+            int c = px[i];
+            g[i] = (int) (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255));
+        }
+        int W = w + 1;
+        int[] integ = new int[W * (h + 1)];
+        for (int y = 0; y < h; y++) {
+            int row = 0;
+            for (int x = 0; x < w; x++) {
+                row += g[y * w + x];
+                integ[(y + 1) * W + (x + 1)] = integ[y * W + (x + 1)] + row;
+            }
+        }
+        int r = Math.max(15, w / 80);
+        for (int y = 0; y < h; y++) {
+            int y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+            for (int x = 0; x < w; x++) {
+                int x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+                long sum = (long) integ[y1 * W + x1] - integ[y0 * W + x1] - integ[y1 * W + x0] + integ[y0 * W + x0];
+                int mean = (int) (sum / ((long) (x1 - x0) * (y1 - y0)));
+                px[y * w + x] = g[y * w + x] < mean * 0.86 ? 0xFF000000 : 0xFFFFFFFF;
+            }
+        }
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(px, 0, w, 0, 0, w, h);
+        return out;
+    }
+
     private void runOcr(Uri u) {
         try {
             File dir = new File(getFilesDir(), "tessdata");
             dir.mkdirs();
-            String[] langs = {"ara", "eng"};
-            for (String l : langs) {
-                File f = new File(dir, l + ".traineddata");
-                if (!f.exists() || f.length() < 1000) {
+            File mark = new File(dir, "v2.ok");
+            if (!mark.exists()) {
+                for (String l : new String[]{"ara", "eng"}) {
                     try (InputStream in = getAssets().open("tessdata/" + l + ".traineddata");
-                         FileOutputStream out = new FileOutputStream(f)) {
+                         FileOutputStream out = new FileOutputStream(new File(dir, l + ".traineddata"))) {
                         byte[] buf = new byte[65536];
                         int n;
                         while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                     }
                 }
+                mark.createNewFile();
             }
             Bitmap bm = loadBitmap(u);
             if (bm == null) { js("onOcrErr('الصورة مش مفهومة')"); return; }
-            TessBaseAPI api = new TessBaseAPI();
-            if (!api.init(getFilesDir().getAbsolutePath(), "ara+eng")) { api.recycle(); js("onOcrErr('محرك القراءة ما اشتغلش')"); return; }
-            api.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO);
-            api.setImage(bm);
-            String text = api.getUTF8Text();
-            api.recycle();
-            js("onOcr(" + JSONObject.quote(text == null ? "" : text) + ")");
+            Bitmap bin = binarize(bm);
+            bm.recycle();
+            TessBaseAPI a = new TessBaseAPI();
+            if (!a.init(getFilesDir().getAbsolutePath(), "ara+eng")) { a.recycle(); js("onOcrErr('محرك القراءة ما اشتغلش')"); return; }
+            a.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO);
+            a.setImage(bin);
+            String hA = a.getHOCRText(0);
+            a.recycle();
+            TessBaseAPI d = new TessBaseAPI();
+            String hB = "";
+            if (d.init(getFilesDir().getAbsolutePath(), "eng")) {
+                d.setVariable(TessBaseAPI.VAR_CHAR_WHITELIST, "0123456789");
+                d.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SPARSE_TEXT);
+                d.setImage(bin);
+                hB = d.getHOCRText(0);
+            }
+            d.recycle();
+            js("onOcr2(" + JSONObject.quote(hA == null ? "" : hA) + "," + JSONObject.quote(hB == null ? "" : hB) + ")");
         } catch (Throwable t) {
             js("onOcrErr(" + JSONObject.quote("مش قادر أقرا الصورة: " + t.getClass().getSimpleName()) + ")");
         }
