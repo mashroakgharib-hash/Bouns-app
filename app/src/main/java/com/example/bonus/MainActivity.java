@@ -313,6 +313,28 @@ public class MainActivity extends Activity {
                 px[y * w + x] = g[y * w + x] < mean * 0.86 ? 0xFF000000 : 0xFFFFFFFF;
             }
         }
+        int minH = Math.max(40, w / 25), minV = Math.max(40, w / 28);
+        for (int y = 0; y < h; y++) {
+            int x = 0;
+            while (x < w) {
+                if (px[y * w + x] == 0xFF000000) {
+                    int s = x;
+                    while (x < w && px[y * w + x] == 0xFF000000) x++;
+                    if (x - s >= minH) for (int k = s; k < x; k++) px[y * w + k] = 0xFFFFFFFE;
+                } else x++;
+            }
+        }
+        for (int x = 0; x < w; x++) {
+            int y = 0;
+            while (y < h) {
+                if (px[y * w + x] == 0xFF000000 || px[y * w + x] == 0xFFFFFFFE) {
+                    int s = y;
+                    while (y < h && (px[y * w + x] == 0xFF000000 || px[y * w + x] == 0xFFFFFFFE)) y++;
+                    if (y - s >= minV) for (int k = s; k < y; k++) px[k * w + x] = 0xFFFFFFFE;
+                } else y++;
+            }
+        }
+        for (int i = 0; i < px.length; i++) if (px[i] == 0xFFFFFFFE) px[i] = 0xFFFFFFFF;
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         out.setPixels(px, 0, w, 0, 0, w, h);
         return out;
@@ -340,7 +362,7 @@ public class MainActivity extends Activity {
             bm.recycle();
             TessBaseAPI a = new TessBaseAPI();
             if (!a.init(getFilesDir().getAbsolutePath(), "ara+eng")) { a.recycle(); js("onOcrErr('محرك القراءة ما اشتغلش')"); return; }
-            a.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO);
+            a.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK);
             a.setImage(bin);
             String hA = a.getHOCRText(0);
             a.recycle();
@@ -348,7 +370,7 @@ public class MainActivity extends Activity {
             String hB = "";
             if (d.init(getFilesDir().getAbsolutePath(), "eng")) {
                 d.setVariable(TessBaseAPI.VAR_CHAR_WHITELIST, "0123456789");
-                d.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SPARSE_TEXT);
+                d.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK);
                 d.setImage(bin);
                 hB = d.getHOCRText(0);
             }
