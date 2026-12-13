@@ -603,7 +603,9 @@ function matchName(words,lineDept){let i=-1,sure=false,cand=[];
   if(i<0){const r=find(words.join(' '),true);if(r.length)i=r[0]}
   if(i<0&&words.join('').length>5){const r=nearest(words.join(' '),1);if(r&&r.length)i=r[0]}
   return{i,sure}}
-function mkRows(lines){const out=[];lines.forEach(L=>{const words=L.words.filter(w=>w&&!HDR.test(w));if(!words.length)return;const amt=L.amt||0;const m=matchName(words);
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function matchStrict(words){const q=norm(words.join(' ')).replace(/\s/g,'');let b1=-1,s1=0,s2=0;if(q.length<5)return{i:-1,score:0,sure:false};S.emps.forEach((e,i)=>{const t=norm(e.n).replace(/\s/g,'');if(Math.abs(t.length-q.length)>q.length*.4)return;const sc=1-lev(q,t)/Math.max(q.length,t.length);if(sc>s1){s2=s1;s1=sc;b1=i}else if(sc>s2)s2=sc});return{i:b1,score:s1,sure:s1>=.86&&s1-s2>=.05}}
+function mkRows(lines,strict){const out=[];lines.forEach(L=>{const words=L.words.filter(w=>w&&!HDR.test(w));if(!words.length)return;const amt=L.amt||0;if(strict){const t=matchStrict(words);out.push({q:words.join(' '),i:t.sure?t.i:-1,sure:t.sure,amt:0,sg:t.score>=.6?t.i:-1});return}const m=matchName(words);
   if(m.i<0&&!amt)return;out.push({q:words.join(' '),i:m.i,sure:m.sure,amt})});const am=out.map(r=>r.amt).filter(x=>x>0).sort((p,q)=>p-q),md=am[am.length>>1]||0;if(am.length>=4)out.forEach(r=>{if(r.amt>md*4)r.sure=false});out.forEach(r=>{if(r.amt>0&&r.amt<100)r.sure=false});return out}
 function parseOcr(text){const lines=[];String(text||'').split(/\n+/).forEach(raw=>{let ln=latin(raw).replace(/\d{12,16}/g,' ').replace(/[|_\[\]{}()<>«»'"`~=+*\\\/:;؛]/g,' ');
   const nums=(ln.match(/\d[\d,.]*/g)||[]).map(x=>+x.replace(/[,.]/g,'')).filter(x=>x>0&&x<10000000);
@@ -640,10 +642,10 @@ function parseOcr2Old(WA,WB){  if(!WA.length)return[];const hs=WA.map(w=>w.y1-w.
     if(!amt&&!c.length){const nums=(t.match(/\d[\d,.]*/g)||[]).map(x=>+x.replace(/[,.]/g,'')).filter(x=>x>0&&x<10000000);if(nums.length)amt=nums.length>1?Math.max(...nums):nums[0]}
     return{words,amt}});return mkRows(lines)}
 function scRow(r){const d=el('div',null,'scr'),n=el('input'),a=el('input');n.setAttribute('list','scNames'),st=el('span'),x=el('button','✕','x');n.className='n';a.className='a';a.inputMode='numeric';a.placeholder='المبلغ';
-  n.value=r.i>=0?S.emps[r.i].n:r.q;a.value=r.amt||'';d.r=r;
+  n.value=r.i>=0?S.emps[r.i].n:r.q;a.value=r.amt||'';d.r=r;d.style.flexWrap='wrap';
   const mark=()=>{st.textContent=d.r.i>=0&&d.r.sure?'✓':'؟';st.className=d.r.i>=0&&d.r.sure?'ok':'q'};
   n.onchange=()=>{let c=find(n.value);if(c.length!==1){const e=S.emps.findIndex(x=>x.n===n.value.trim());c=e>=0?[e]:c}if(c.length===1){d.r.i=c[0];d.r.sure=true;n.value=S.emps[c[0]].n}else{const z=nearest(n.value,1);d.r.i=z&&z.length?z[0]:-1;d.r.sure=false;if(d.r.i>=0)n.value=S.emps[d.r.i].n}mark()};
-  a.oninput=()=>{d.r.amt=+latin(a.value).replace(/\D/g,'')||0};x.onclick=()=>d.remove();mark();d.append(n,a,st,x);return d}
+  a.oninput=()=>{d.r.amt=+latin(a.value).replace(/\D/g,'')||0};x.onclick=()=>d.remove();mark();d.append(n,a,st,x);if(r.i<0&&r.sg>=0){const g=el('button','الأقرب: '+S.emps[r.sg].n+' ← اضغط للقبول','sg');g.style.cssText='flex:1 1 100%;text-align:right;font-size:.85rem;padding:6px 10px;color:#0a7a55';g.onclick=()=>{d.r.i=d.r.sg;d.r.sure=true;n.value=S.emps[d.r.i].n;mark();g.remove()};d.append(g)}return d}
 function showScan(rows){const L=$('scList');L.textContent='';$('scNames').textContent='';S.emps.forEach(e=>{const o=document.createElement('option');o.value=e.n;$('scNames').append(o)});rows.forEach(r=>L.append(scRow(r)));const ready=rows.filter(r=>r.i>=0&&r.sure&&r.amt>0),sum=ready.reduce((t,r)=>t+r.amt,0);
   $('scMsg').textContent=rows.length?`اتقرا ${ar(rows.length)} صف، ${ar(rows.filter(r=>r.i>=0&&r.sure).length)} منهم اتعرفوا ✓. اللي عليه ؟ صلّح اسمه (اكتب أول حرفين واختار) قبل الإضافة. المبالغ بعد كده بالصوت أو الكتابة.`:'ما قدرتش أقرا أسطر. صوّر تاني من قريب وإضاءة كويسة.';$('scNm').hidden=!rows.some(r=>r.i>=0&&r.sure);$('scan').hidden=false}
 window.onOcr=t=>{$('cam').disabled=false;$('cam').textContent='📷';showScan(parseOcr(t))};
@@ -661,11 +663,19 @@ function parseOcr3(hN,hA,nx,ny,ax,ay){const NL=lineList(hN,nx,ny).filter(l=>/[ء
   let dy=AL.length&&NL.length?med(AL.map(a=>{const n=NL.reduce((b,l)=>Math.abs(l.cy-a.cy)<Math.abs(b.cy-a.cy)?l:b);return a.cy-n.cy})):0,sl=0;
   for(let it=0;it<3;it++){const P=[];AL.forEach(a=>{let b=null,bd=1e9;NL.forEach(l=>{const d=Math.abs(a.cy-(l.cy+dy+sl*(l.cy-NL[0].cy)));if(d<bd){bd=d;b=l}});if(b&&bd<pitch*.45)P.push([b.cy-NL[0].cy,a.cy-b.cy])});if(P.length>=4){const mx=P.reduce((t,p)=>t+p[0],0)/P.length,my=P.reduce((t,p)=>t+p[1],0)/P.length;let sxx=0,sxy=0;P.forEach(p=>{sxx+=(p[0]-mx)**2;sxy+=(p[0]-mx)*(p[1]-my)});if(sxx>0){sl=sxy/sxx;dy=my-sl*mx}}}
   const lines=NL.map(l=>{let b=null,bd=1e9;AL.forEach(a=>{const d=Math.abs(a.cy-(l.cy+dy+sl*(l.cy-NL[0].cy)));if(d<bd){bd=d;b=a}});const words=(latin(l.t).match(/[ء-ي]{2,}/g)||[]).map(w=>norm(w)).filter(w=>w&&!HDR.test(w));return{words,amt:0}});
-  return mkRows(lines)}
+  return mkRows(lines,true)}
 window.onOcr3=(hN,hA,nx,ny,ax,ay)=>{$('cam').disabled=false;$('cam').textContent='📷';showScan(parseOcr3(hN,hA,nx,ny,ax,ay))};
 window.onOcr2=(a,b)=>{const pl=planStrips(a);window.__raw=[a,b];if(pl&&window.Android&&Android.ocrStrips){Android.ocrStrips(JSON.stringify(pl));return}$('cam').disabled=false;$('cam').textContent='📷';showScan(parseOcr2(a,b))};
 window.onOcrErr=m=>{$('cam').disabled=false;$('cam').textContent='📷';say(m,true)};
-$('cam').onclick=()=>{if(!(window.Android&&Android.scanPhoto)){say('التصوير شغال في تطبيق الموبايل بس.',true);return}if(!S.emps.length){say('ارفع شيت الموظفين الأول',true);openMenu('setup');return}$('cam').disabled=true;$('cam').textContent='⏳';say('بقرا الصورة… ممكن تاخد نص دقيقة.');Android.scanPhoto()};
+function parseLensText(t){const out=[];String(t||'').split(/\n+/).forEach(raw=>{const ln=latin(raw).replace(/[|_\[\]{}()<>«»'"`~=+*\\\/:;؛]/g,' ');const all=(ln.match(/[ء-ي]{2,}/g)||[]).map(w=>norm(w)).filter(w=>w&&!HDR.test(w));if(all.length<2)return;
+  let best=matchStrict(all);for(let len=Math.min(all.length-1,7);len>=2&&!best.sure;len--){const m=matchStrict(all.slice(0,len));if(m.score>best.score)best=m}
+  out.push({q:all.slice(0,5).join(' '),i:best.sure?best.i:-1,sure:best.sure,amt:0,sg:best.score>=.6?best.i:-1})});
+  const seen=new Set();return out.filter(r=>{if(r.i<0)return true;if(seen.has(r.i))return false;seen.add(r.i);return true})}
+window.onLensText=t=>{$('cam').disabled=false;$('cam').textContent='📷';const rows=parseLensText(t);if(!rows.length){say('النص اللي اتنسخ ما فيهوش أسماء. جرب تاني.',true);return}showScan(rows)};
+window.onLensFail=()=>{if(window.Android&&Android.scanPhoto){say('جوجل لينس مش موجود. هستخدم قراءة التطبيق.');Android.scanPhoto()}else{$('cam').disabled=false;$('cam').textContent='📷'}};
+$('cam').onclick=()=>{if(!(window.Android&&(Android.openLens||Android.scanPhoto))){say('التصوير شغال في تطبيق الموبايل بس.',true);return}if(!S.emps.length){say('ارفع شيت الموظفين الأول',true);openMenu('setup');return}
+  if(Android.openLens){say('اتفتح جوجل لينس: صوّر الجدول، حدّد النص، دوس نسخ، وارجع هنا. النتيجة هتظهر لوحدها.');Android.openLens();return}
+  $('cam').disabled=true;$('cam').textContent='⏳';say('بقرا الصورة… ممكن تاخد نص دقيقة.');Android.scanPhoto()};
 $('scX').onclick=()=>{$('scan').hidden=true};
 function scDo(onlyReady,names){let n=0,dup=0,over=0,skip=0;[...$('scList').children].forEach(d=>{const r=d.r;if(!r||(!names&&!(r.amt>0)))return;if((onlyReady||names)&&!(r.i>=0&&r.sure))return;if(r.amt>room()){over++;return}
   if(r.i>=0){if(S.rows.some(x=>x.i===r.i)){dup++;d.remove();return}S.rows.push({q:S.emps[r.i].n,i:r.i,amt:r.amt,fz:false})}else{skip++;return}n++;d.remove()});
