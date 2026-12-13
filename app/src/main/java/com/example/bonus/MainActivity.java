@@ -2,6 +2,8 @@ package com.example.bonus;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -41,6 +43,8 @@ public class MainActivity extends Activity {
     private static final int REQ_SCAN = 3;
     private Uri camUri;
     private Bitmap lastBin;
+    private boolean waitingLens = false;
+    private String clipBefore = "";
 
     private WebView web;
     private ValueCallback<Uri[]> chooser;
@@ -411,6 +415,31 @@ public class MainActivity extends Activity {
         }
     }
 
+    private String clipText() {
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm == null || !cm.hasPrimaryClip()) return "";
+            ClipData d = cm.getPrimaryClip();
+            if (d == null || d.getItemCount() == 0) return "";
+            CharSequence t = d.getItemAt(0).coerceToText(this);
+            return t == null ? "" : t.toString();
+        } catch (Throwable e) {
+            return "";
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && waitingLens) {
+            String t = clipText();
+            if (t.length() > 30 && !t.equals(clipBefore)) {
+                waitingLens = false;
+                js("onLensText(" + JSONObject.quote(t) + ")");
+            }
+        }
+    }
+
     private void startScan() {
         try {
             ContentValues cv = new ContentValues();
@@ -433,6 +462,25 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ocrStrips(String json) {
             new Thread(() -> runStrips(json)).start();
+        }
+
+        @JavascriptInterface
+        public void openLens() {
+            runOnUiThread(() -> {
+                clipBefore = clipText();
+                boolean ok = false;
+                for (String u : new String[]{"googleapp://lens", "google://lens"}) {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+                        i.setPackage("com.google.android.googlequicksearchbox");
+                        startActivity(i);
+                        ok = true;
+                        break;
+                    } catch (Exception e) { }
+                }
+                if (ok) waitingLens = true;
+                else js("onLensFail()");
+            });
         }
 
         @JavascriptInterface
