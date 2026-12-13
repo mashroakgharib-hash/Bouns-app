@@ -468,19 +468,31 @@ public class MainActivity extends Activity {
         public void openLens() {
             runOnUiThread(() -> {
                 clipBefore = clipText();
-                boolean ok = false;
+                waitingLens = true;
+                String how = "none";
                 for (String u : new String[]{"googleapp://lens", "google://lens"}) {
                     try {
                         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
                         i.setPackage("com.google.android.googlequicksearchbox");
                         startActivity(i);
-                        ok = true;
+                        how = "lens";
                         break;
                     } catch (Exception e) { }
                 }
-                if (ok) waitingLens = true;
-                else js("onLensFail()");
+                if (how.equals("none")) {
+                    try {
+                        Intent i = getPackageManager().getLaunchIntentForPackage("com.google.ar.lens");
+                        if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.google.android.googlequicksearchbox");
+                        if (i != null) { startActivity(i); how = "google"; }
+                    } catch (Exception e) { }
+                }
+                js("onLensOpen('" + how + "')");
             });
+        }
+
+        @JavascriptInterface
+        public String readClip() {
+            return clipText();
         }
 
         @JavascriptInterface
