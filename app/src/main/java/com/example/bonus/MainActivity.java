@@ -481,11 +481,19 @@ public class MainActivity extends Activity {
                 }
                 if (how.equals("none")) {
                     try {
+                        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("googleapp://lens"));
+                        startActivity(i);
+                        how = "lens";
+                    } catch (Exception e) { }
+                }
+                if (how.equals("none")) {
+                    try {
                         Intent i = getPackageManager().getLaunchIntentForPackage("com.google.ar.lens");
                         if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.google.android.googlequicksearchbox");
                         if (i != null) { startActivity(i); how = "google"; }
                     } catch (Exception e) { }
                 }
+                Toast.makeText(MainActivity.this, how.equals("none") ? "مقدرتش أفتح لينس" : how.equals("lens") ? "فتحت لينس" : "فتحت تطبيق جوجل", Toast.LENGTH_LONG).show();
                 js("onLensOpen('" + how + "')");
             });
         }
