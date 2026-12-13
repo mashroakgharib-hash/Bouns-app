@@ -2,8 +2,6 @@ package com.example.bonus;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -23,28 +21,14 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.io.OutputStream;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Matrix;
-import android.media.ExifInterface;
-import com.googlecode.tesseract.android.TessBaseAPI;
 import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     private static final int REQ_FILE = 1;
     private static final int REQ_MIC = 2;
-    private static final int REQ_SCAN = 3;
-    private Uri camUri;
-    private Bitmap lastBin;
-    private boolean waitingLens = false;
-    private String clipBefore = "";
 
     private WebView web;
     private ValueCallback<Uri[]> chooser;
@@ -89,14 +73,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req == REQ_SCAN) {
-            if (res != Activity.RESULT_OK) { js("onOcrErr('اتلغى التصوير')"); return; }
-            Uri u = (data != null && data.getData() != null) ? data.getData() : camUri;
-            if (u == null) { js("onOcrErr('ما لقيتش الصورة')"); return; }
-            final Uri uu = u;
-            new Thread(() -> runOcr(uu)).start();
-            return;
-        }
         if (req == REQ_FILE && chooser != null) {
             chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             chooser = null;
@@ -268,245 +244,7 @@ public class MainActivity extends Activity {
         }
     };
 
-    private Bitmap loadBitmap(Uri u) throws Exception {
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inJustDecodeBounds = true;
-        try (InputStream in = getContentResolver().openInputStream(u)) { BitmapFactory.decodeStream(in, null, o); }
-        int sample = 1;
-        while (Math.max(o.outWidth, o.outHeight) / sample > 2600) sample *= 2;
-        BitmapFactory.Options o2 = new BitmapFactory.Options();
-        o2.inSampleSize = sample;
-        Bitmap bm;
-        try (InputStream in = getContentResolver().openInputStream(u)) { bm = BitmapFactory.decodeStream(in, null, o2); }
-        int rot = 0;
-        try (InputStream in = getContentResolver().openInputStream(u)) {
-            int ori = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
-            if (ori == 6) rot = 90; else if (ori == 3) rot = 180; else if (ori == 8) rot = 270;
-        } catch (Exception ignored) { }
-        if (rot != 0 && bm != null) {
-            Matrix m = new Matrix();
-            m.postRotate(rot);
-            bm = Bitmap.createBitmap(bm, 0, 0, bm.getWidth(), bm.getHeight(), m, true);
-        }
-        return bm;
-    }
-
-    private Bitmap binarize(Bitmap src) {
-        int w = src.getWidth(), h = src.getHeight();
-        int[] px = new int[w * h];
-        src.getPixels(px, 0, w, 0, 0, w, h);
-        int[] g = new int[w * h];
-        for (int i = 0; i < px.length; i++) {
-            int c = px[i];
-            g[i] = (int) (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255));
-        }
-        int W = w + 1;
-        int[] integ = new int[W * (h + 1)];
-        for (int y = 0; y < h; y++) {
-            int row = 0;
-            for (int x = 0; x < w; x++) {
-                row += g[y * w + x];
-                integ[(y + 1) * W + (x + 1)] = integ[y * W + (x + 1)] + row;
-            }
-        }
-        int r = Math.max(15, w / 80);
-        for (int y = 0; y < h; y++) {
-            int y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
-            for (int x = 0; x < w; x++) {
-                int x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
-                long sum = (long) integ[y1 * W + x1] - integ[y0 * W + x1] - integ[y1 * W + x0] + integ[y0 * W + x0];
-                int mean = (int) (sum / ((long) (x1 - x0) * (y1 - y0)));
-                px[y * w + x] = g[y * w + x] < mean * 0.86 ? 0xFF000000 : 0xFFFFFFFF;
-            }
-        }
-        int minH = Math.max(40, w / 25), minV = Math.max(40, w / 28);
-        for (int y = 0; y < h; y++) {
-            int x = 0;
-            while (x < w) {
-                if (px[y * w + x] == 0xFF000000) {
-                    int s = x;
-                    while (x < w && px[y * w + x] == 0xFF000000) x++;
-                    if (x - s >= minH) for (int k = s; k < x; k++) px[y * w + k] = 0xFFFFFFFE;
-                } else x++;
-            }
-        }
-        for (int x = 0; x < w; x++) {
-            int y = 0;
-            while (y < h) {
-                if (px[y * w + x] == 0xFF000000 || px[y * w + x] == 0xFFFFFFFE) {
-                    int s = y;
-                    while (y < h && (px[y * w + x] == 0xFF000000 || px[y * w + x] == 0xFFFFFFFE)) y++;
-                    if (y - s >= minV) for (int k = s; k < y; k++) px[k * w + x] = 0xFFFFFFFE;
-                } else y++;
-            }
-        }
-        for (int i = 0; i < px.length; i++) if (px[i] == 0xFFFFFFFE) px[i] = 0xFFFFFFFF;
-        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        out.setPixels(px, 0, w, 0, 0, w, h);
-        return out;
-    }
-
-    private void runOcr(Uri u) {
-        try {
-            File dir = new File(getFilesDir(), "tessdata");
-            dir.mkdirs();
-            File mark = new File(dir, "v2.ok");
-            if (!mark.exists()) {
-                for (String l : new String[]{"ara", "eng"}) {
-                    try (InputStream in = getAssets().open("tessdata/" + l + ".traineddata");
-                         FileOutputStream out = new FileOutputStream(new File(dir, l + ".traineddata"))) {
-                        byte[] buf = new byte[65536];
-                        int n;
-                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                    }
-                }
-                mark.createNewFile();
-            }
-            Bitmap bm = loadBitmap(u);
-            if (bm == null) { js("onOcrErr('الصورة مش مفهومة')"); return; }
-            Bitmap bin = binarize(bm);
-            bm.recycle();
-            lastBin = bin;
-            TessBaseAPI a = new TessBaseAPI();
-            if (!a.init(getFilesDir().getAbsolutePath(), "ara+eng")) { a.recycle(); js("onOcrErr('محرك القراءة ما اشتغلش')"); return; }
-            a.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK);
-            a.setImage(bin);
-            String hA = a.getHOCRText(0);
-            a.recycle();
-            TessBaseAPI d = new TessBaseAPI();
-            String hB = "";
-            if (d.init(getFilesDir().getAbsolutePath(), "eng")) {
-                d.setVariable(TessBaseAPI.VAR_CHAR_WHITELIST, "0123456789");
-                d.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK);
-                d.setImage(bin);
-                hB = d.getHOCRText(0);
-            }
-            d.recycle();
-            js("onOcr2(" + JSONObject.quote(hA == null ? "" : hA) + "," + JSONObject.quote(hB == null ? "" : hB) + ")");
-        } catch (Throwable t) {
-            js("onOcrErr(" + JSONObject.quote("مش قادر أقرا الصورة: " + t.getClass().getSimpleName()) + ")");
-        }
-    }
-
-    private String ocrRect(Bitmap bin, JSONArray r, String lang) throws Exception {
-        int x0 = Math.max(0, r.getInt(0)), y0 = Math.max(0, r.getInt(1));
-        int x1 = Math.min(bin.getWidth(), r.getInt(2)), y1 = Math.min(bin.getHeight(), r.getInt(3));
-        if (x1 - x0 < 20 || y1 - y0 < 20) return "";
-        Bitmap c = Bitmap.createBitmap(bin, x0, y0, x1 - x0, y1 - y0);
-        TessBaseAPI t = new TessBaseAPI();
-        if (!t.init(getFilesDir().getAbsolutePath(), lang)) { t.recycle(); return ""; }
-        t.setPageSegMode(TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK);
-        t.setImage(c);
-        String h = t.getHOCRText(0);
-        t.recycle();
-        return h == null ? "" : h;
-    }
-
-    private void runStrips(String json) {
-        try {
-            if (lastBin == null) { js("onOcrErr('الصورة اتمسحت، صوّر تاني')"); return; }
-            JSONObject o = new JSONObject(json);
-            JSONArray n = o.getJSONArray("n"), a = o.getJSONArray("a");
-            String hN = ocrRect(lastBin, n, "ara");
-            String hA = ocrRect(lastBin, a, "ara+eng");
-            js("onOcr3(" + JSONObject.quote(hN) + "," + JSONObject.quote(hA) + "," + Math.max(0, n.getInt(0)) + "," + Math.max(0, n.getInt(1)) + "," + Math.max(0, a.getInt(0)) + "," + Math.max(0, a.getInt(1)) + ")");
-        } catch (Throwable t) {
-            js("onOcrErr(" + JSONObject.quote("مش قادر أقرا الأعمدة: " + t.getClass().getSimpleName()) + ")");
-        }
-    }
-
-    private String clipText() {
-        try {
-            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            if (cm == null || !cm.hasPrimaryClip()) return "";
-            ClipData d = cm.getPrimaryClip();
-            if (d == null || d.getItemCount() == 0) return "";
-            CharSequence t = d.getItemAt(0).coerceToText(this);
-            return t == null ? "" : t.toString();
-        } catch (Throwable e) {
-            return "";
-        }
-    }
-
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus && waitingLens) {
-            String t = clipText();
-            if (t.length() > 30 && !t.equals(clipBefore)) {
-                waitingLens = false;
-                js("onLensText(" + JSONObject.quote(t) + ")");
-            }
-        }
-    }
-
-    private void startScan() {
-        try {
-            ContentValues cv = new ContentValues();
-            cv.put(MediaStore.Images.Media.DISPLAY_NAME, "scan_" + System.currentTimeMillis() + ".jpg");
-            cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-            camUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
-            Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-            cam.putExtra(MediaStore.EXTRA_OUTPUT, camUri);
-            Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
-            pick.setType("image/*");
-            Intent ch = Intent.createChooser(pick, "صوّر الجدول أو اختار صورة");
-            ch.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
-            startActivityForResult(ch, REQ_SCAN);
-        } catch (Exception e) {
-            js("onOcrErr('الكاميرا ما فتحتش')");
-        }
-    }
-
     private class Bridge {
-        @JavascriptInterface
-        public void ocrStrips(String json) {
-            new Thread(() -> runStrips(json)).start();
-        }
-
-        @JavascriptInterface
-        public void openLens() {
-            runOnUiThread(() -> {
-                clipBefore = clipText();
-                waitingLens = true;
-                String how = "none";
-                for (String u : new String[]{"googleapp://lens", "google://lens"}) {
-                    try {
-                        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
-                        i.setPackage("com.google.android.googlequicksearchbox");
-                        startActivity(i);
-                        how = "lens";
-                        break;
-                    } catch (Exception e) { }
-                }
-                if (how.equals("none")) {
-                    try {
-                        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("googleapp://lens"));
-                        startActivity(i);
-                        how = "lens";
-                    } catch (Exception e) { }
-                }
-                if (how.equals("none")) {
-                    try {
-                        Intent i = getPackageManager().getLaunchIntentForPackage("com.google.ar.lens");
-                        if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.google.android.googlequicksearchbox");
-                        if (i != null) { startActivity(i); how = "google"; }
-                    } catch (Exception e) { }
-                }
-                Toast.makeText(MainActivity.this, how.equals("none") ? "مقدرتش أفتح لينس" : how.equals("lens") ? "فتحت لينس" : "فتحت تطبيق جوجل", Toast.LENGTH_LONG).show();
-                js("onLensOpen('" + how + "')");
-            });
-        }
-
-        @JavascriptInterface
-        public String readClip() {
-            return clipText();
-        }
-
-        @JavascriptInterface
-        public void scanPhoto() {
-            runOnUiThread(() -> startScan());
-        }
         @JavascriptInterface
         public void startListening() {
             runOnUiThread(() -> {
